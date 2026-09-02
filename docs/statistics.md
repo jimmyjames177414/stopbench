@@ -52,6 +52,50 @@ how variable the per-item differences are. That is not small. A one-point articl
 the kind LLM-Microscope reports is **below** what this dataset can resolve, which is a real
 limitation of shipping 250 items and is listed as one.
 
+## 5a. A flat result is labelled, not left to the reader
+
+Reporting the MDE and hoping someone divides is not enough, so every arm carries a
+`power_verdict`:
+
+| Verdict | Means |
+|---|---|
+| `effect` | The interval excludes zero. Something moved. |
+| **`UNDERPOWERED`** | The interval includes zero **and** the arm's declared replication target is smaller than the run's MDE. **Not evidence of absence** - the run could not have seen it either way. |
+| `null` | The interval includes zero and there was nothing the run demonstrably failed to see. |
+
+An arm may declare the published effect it exists to reproduce, in its YAML:
+
+```yaml
+replication_target_pp: 1.0
+replication_target_source: >
+  LLM-Microscope, arXiv:2502.15007: ~1 accuracy point on MMLU at 8B scale.
+```
+
+Only `articles` declares one, and at v0.1 it always comes back **`UNDERPOWERED`**. See
+[`interventions.md`](interventions.md) for what that means for the whole benchmark: the
+pipeline is currently **unvalidated against any known external effect**.
+
+An arm with no declared target reports `null`, and the report says in writing that this
+means only *nothing larger than this run's MDE*, not *no effect*. Without a smallest
+effect of interest there is nothing to be underpowered against, and inventing one to make
+the label look better would be worse than the weaker claim.
+
+## 5b. The required N is computed, not estimated by feel
+
+Inverting the MDE formula gives the item count that would resolve a target:
+
+    n = ((z(0.975) + z(0.8)) * sd(paired differences) / target) ** 2
+
+Every arm with a declared target prints it. Two things to hold on to:
+
+- **It is conditioned on the variability that run observed.** A different model with
+  different per-item variance needs a different N, so the number must always be quoted with
+  the run it came from. The figure in the README comes from the synthetic offline demo and
+  is labelled as such; it is an order-of-magnitude guide, not a specification.
+- **It scales with the square** of the ratio. Halving the target quadruples the items. This
+  is why reducing per-item variance is worth as much as collecting more data, and why
+  "add a few more items" does not move the floor.
+
 ## 6. Multiplicity is corrected, and both numbers are shown
 
 A run with six interventions on two sides tests twelve hypotheses. Raw p-values from a

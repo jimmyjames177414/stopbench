@@ -65,20 +65,28 @@ stopbench run --dataset qa-boolean --interventions all \
 <!-- DEMO:qa-boolean:START -->
 - **Control (noop) accuracy**: 71.78%
 
-| Intervention | Side | Accuracy | Effect (pp) | 95% CI (pp) | p | p (Holm) | MDE (pp) | Mean token delta |
-|---|---|---|---|---|---|---|---|---|
-| `articles` | context | 74.22% | +2.44 | [-1.11, +6.00] | 0.2043 | 1.0000 | 4.93 | -2.5 |
-| `articles` | instruction | 72.22% | +0.44 | [-3.11, +4.00] | 0.8638 | 1.0000 | 5.15 | -2.8 |
-| `exception-language` | context | 71.56% | -0.22 | [-1.56, +0.89] | 0.7512 | 1.0000 | 1.65 | -0.1 |
-| `exception-language` | instruction | 73.78% | +2.00 | [-1.11, +5.33] | 0.3026 | 1.0000 | 4.78 | -1.8 |
-| `negation` | context | 48.00% | -23.78 | [-32.00, -15.78] | 0.0001 | 0.0012 | 11.80 | -0.5 |
-| `negation` | instruction | 71.33% | -0.44 | [-3.78, +2.89] | 0.7532 | 1.0000 | 5.00 | -3.4 |
-| `pronouns` | context | 60.67% | -11.11 | [-16.44, -6.22] | 0.0002 | 0.0022 | 7.32 | -0.7 |
-| `pronouns` | instruction | 73.11% | +1.33 | [-2.00, +4.67] | 0.5241 | 1.0000 | 4.83 | -2.6 |
-| `semantic-redundancy` | context | 71.78% | +0.00 | [+0.00, +0.00] | 1.0000 | 1.0000 | 0.00 | +0.0 |
-| `semantic-redundancy` | instruction | 73.78% | +2.00 | [-1.56, +5.33] | 0.3245 | 1.0000 | 5.02 | -10.8 |
-| `temporal` | context | 72.00% | +0.22 | [-2.00, +2.44] | 0.9243 | 1.0000 | 3.12 | -0.2 |
-| `temporal` | instruction | 71.33% | -0.44 | [-4.00, +3.11] | 0.7673 | 1.0000 | 5.23 | -1.0 |
+| Intervention | Side | Accuracy | Effect (pp) | 95% CI (pp) | Verdict | p | p (Holm) | MDE (pp) | Mean token delta |
+|---|---|---|---|---|---|---|---|---|---|
+| `articles` | context | 74.22% | +2.44 | [-1.11, +6.00] | **UNDERPOWERED** | 0.2043 | 1.0000 | 4.93 | -2.5 |
+| `articles` | instruction | 72.22% | +0.44 | [-3.11, +4.00] | **UNDERPOWERED** | 0.8638 | 1.0000 | 5.15 | -2.8 |
+| `exception-language` | context | 71.56% | -0.22 | [-1.56, +0.89] | `null` | 0.7512 | 1.0000 | 1.65 | -0.1 |
+| `exception-language` | instruction | 73.78% | +2.00 | [-1.11, +5.33] | `null` | 0.3026 | 1.0000 | 4.78 | -1.8 |
+| `negation` | context | 48.00% | -23.78 | [-32.00, -15.78] | `effect` | 0.0001 | 0.0012 | 11.80 | -0.5 |
+| `negation` | instruction | 71.33% | -0.44 | [-3.78, +2.89] | `null` | 0.7532 | 1.0000 | 5.00 | -3.4 |
+| `pronouns` | context | 60.67% | -11.11 | [-16.44, -6.22] | `effect` | 0.0002 | 0.0022 | 7.32 | -0.7 |
+| `pronouns` | instruction | 73.11% | +1.33 | [-2.00, +4.67] | `null` | 0.5241 | 1.0000 | 4.83 | -2.6 |
+| `semantic-redundancy` | context | 71.78% | +0.00 | [+0.00, +0.00] | `null` | 1.0000 | 1.0000 | 0.00 | +0.0 |
+| `semantic-redundancy` | instruction | 73.78% | +2.00 | [-1.56, +5.33] | `null` | 0.3245 | 1.0000 | 5.02 | -10.8 |
+| `temporal` | context | 72.00% | +0.22 | [-2.00, +2.44] | `null` | 0.9243 | 1.0000 | 3.12 | -0.2 |
+| `temporal` | instruction | 71.33% | -0.44 | [-4.00, +3.11] | `null` | 0.7673 | 1.0000 | 5.23 | -1.0 |
+
+Effect is the paired per-item difference against the `noop` control over 150 items and 3 repeats. Intervals are 95% bootstrap percentile CIs over items. MDE is the smallest effect this run could have detected at 80% power.
+
+**Verdict** is `effect` when the interval excludes zero; **`UNDERPOWERED`** when it does not and the arm's declared replication target is smaller than the MDE, which is not evidence of absence; and `null` otherwise. An arm with no declared target reports `null` meaning only *nothing larger than this run's MDE*, which is a weaker claim than *no effect*.
+
+> **`articles@context` is UNDERPOWERED, not null.** It carries a replication target of 1.00 pp (LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on MMLU at 8B scale), and this run's MDE is 4.93 pp. The target is below what this run can resolve, so a flat result here is **not** agreement with the published effect and the pipeline is **unvalidated** against it. Detecting 1.00 pp at the variability observed in this run would need about **3,641 items** (this run used 150).
+
+> **`articles@instruction` is UNDERPOWERED, not null.** It carries a replication target of 1.00 pp (LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on MMLU at 8B scale), and this run's MDE is 5.15 pp. The target is below what this run can resolve, so a flat result here is **not** agreement with the published effect and the pipeline is **unvalidated** against it. Detecting 1.00 pp at the variability observed in this run would need about **3,979 items** (this run used 150).
 <!-- DEMO:qa-boolean:END -->
 
 ### `instruct-format` - 100 items, 3 repeats, synthetic fixture
@@ -86,20 +94,28 @@ stopbench run --dataset qa-boolean --interventions all \
 <!-- DEMO:instruct-format:START -->
 - **Control (noop) accuracy**: 92.33%
 
-| Intervention | Side | Accuracy | Effect (pp) | 95% CI (pp) | p | p (Holm) | MDE (pp) | Mean token delta |
-|---|---|---|---|---|---|---|---|---|
-| `articles` | context | 92.33% | +0.00 | [-4.67, +4.33] | 1.0000 | 1.0000 | 6.50 | -2.1 |
-| `articles` | instruction | 88.33% | -4.00 | [-8.67, +0.33] | 0.0827 | 0.9096 | 6.54 | -16.1 |
-| `exception-language` | context | 92.33% | +0.00 | [+0.00, +0.00] | 1.0000 | 1.0000 | 0.00 | -0.0 |
-| `exception-language` | instruction | 92.00% | -0.33 | [-4.67, +4.00] | 1.0000 | 1.0000 | 6.30 | -2.5 |
-| `negation` | context | 91.67% | -0.67 | [-2.00, +0.67] | 0.6249 | 1.0000 | 1.87 | -0.2 |
-| `negation` | instruction | 0.00% | -92.33 | [-95.33, -89.33] | 0.0001 | 0.0012 | 4.17 | -2.0 |
-| `pronouns` | context | 91.33% | -1.00 | [-3.67, +1.33] | 0.6209 | 1.0000 | 3.62 | -0.5 |
-| `pronouns` | instruction | 92.33% | +0.00 | [-4.00, +4.33] | 1.0000 | 1.0000 | 5.94 | -3.8 |
-| `semantic-redundancy` | context | 92.33% | +0.00 | [+0.00, +0.00] | 1.0000 | 1.0000 | 0.00 | +0.0 |
-| `semantic-redundancy` | instruction | 93.33% | +1.00 | [-3.33, +5.00] | 0.7708 | 1.0000 | 6.15 | -13.5 |
-| `temporal` | context | 91.67% | -0.67 | [-2.33, +1.00] | 0.6869 | 1.0000 | 2.29 | -0.1 |
-| `temporal` | instruction | 90.33% | -2.00 | [-6.67, +2.67] | 0.4894 | 1.0000 | 6.74 | -1.0 |
+| Intervention | Side | Accuracy | Effect (pp) | 95% CI (pp) | Verdict | p | p (Holm) | MDE (pp) | Mean token delta |
+|---|---|---|---|---|---|---|---|---|---|
+| `articles` | context | 92.33% | +0.00 | [-4.67, +4.33] | **UNDERPOWERED** | 1.0000 | 1.0000 | 6.50 | -2.1 |
+| `articles` | instruction | 88.33% | -4.00 | [-8.67, +0.33] | **UNDERPOWERED** | 0.0827 | 0.9096 | 6.54 | -16.1 |
+| `exception-language` | context | 92.33% | +0.00 | [+0.00, +0.00] | `null` | 1.0000 | 1.0000 | 0.00 | -0.0 |
+| `exception-language` | instruction | 92.00% | -0.33 | [-4.67, +4.00] | `null` | 1.0000 | 1.0000 | 6.30 | -2.5 |
+| `negation` | context | 91.67% | -0.67 | [-2.00, +0.67] | `null` | 0.6249 | 1.0000 | 1.87 | -0.2 |
+| `negation` | instruction | 0.00% | -92.33 | [-95.33, -89.33] | `effect` | 0.0001 | 0.0012 | 4.17 | -2.0 |
+| `pronouns` | context | 91.33% | -1.00 | [-3.67, +1.33] | `null` | 0.6209 | 1.0000 | 3.62 | -0.5 |
+| `pronouns` | instruction | 92.33% | +0.00 | [-4.00, +4.33] | `null` | 1.0000 | 1.0000 | 5.94 | -3.8 |
+| `semantic-redundancy` | context | 92.33% | +0.00 | [+0.00, +0.00] | `null` | 1.0000 | 1.0000 | 0.00 | +0.0 |
+| `semantic-redundancy` | instruction | 93.33% | +1.00 | [-3.33, +5.00] | `null` | 0.7708 | 1.0000 | 6.15 | -13.5 |
+| `temporal` | context | 91.67% | -0.67 | [-2.33, +1.00] | `null` | 0.6869 | 1.0000 | 2.29 | -0.1 |
+| `temporal` | instruction | 90.33% | -2.00 | [-6.67, +2.67] | `null` | 0.4894 | 1.0000 | 6.74 | -1.0 |
+
+Effect is the paired per-item difference against the `noop` control over 100 items and 3 repeats. Intervals are 95% bootstrap percentile CIs over items. MDE is the smallest effect this run could have detected at 80% power.
+
+**Verdict** is `effect` when the interval excludes zero; **`UNDERPOWERED`** when it does not and the arm's declared replication target is smaller than the MDE, which is not evidence of absence; and `null` otherwise. An arm with no declared target reports `null` meaning only *nothing larger than this run's MDE*, which is a weaker claim than *no effect*.
+
+> **`articles@context` is UNDERPOWERED, not null.** It carries a replication target of 1.00 pp (LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on MMLU at 8B scale), and this run's MDE is 6.50 pp. The target is below what this run can resolve, so a flat result here is **not** agreement with the published effect and the pipeline is **unvalidated** against it. Detecting 1.00 pp at the variability observed in this run would need about **4,229 items** (this run used 100).
+
+> **`articles@instruction` is UNDERPOWERED, not null.** It carries a replication target of 1.00 pp (LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on MMLU at 8B scale), and this run's MDE is 6.54 pp. The target is below what this run can resolve, so a flat result here is **not** agreement with the published effect and the pipeline is **unvalidated** against it. Detecting 1.00 pp at the variability observed in this run would need about **4,278 items** (this run used 100).
 <!-- DEMO:instruct-format:END -->
 
 Those blocks are generated by `python examples/check_readme_table.py --write` and CI fails
@@ -163,11 +179,34 @@ stopbench submit results/<experiment-id>/ --out results/
 | `temporal` (`before`, `after`, `until`, `then`, `already`) | unstudied | Ordering semantics |
 | `semantic-redundancy` (restated instructions) | unstudied | Directly relevant to bloated agent rules files |
 | `negation` | partly covered | The spine of the question |
-| `articles` | **covered** by LLM-Microscope | Kept deliberately as a **replication control** |
+| `articles` | **covered** by LLM-Microscope | Kept as a **replication target**, which v0.1 cannot yet resolve (see below) |
 
-`articles` is not padding. A pipeline that cannot reproduce a known ~1-point article effect
-is a broken pipeline, and without a calibration arm you cannot tell a real null from a
-broken tokenizer. That is a methodological strength and it costs one of six slots.
+> [!WARNING]
+> **The replication control does not work yet, and that is the most important thing to
+> know about this benchmark.**
+>
+> `articles` exists to reproduce LLM-Microscope's published effect of about **1 accuracy
+> point**. With 250 items the minimum detectable effect is roughly **3 to 12 points**. The
+> target is below the floor, so `articles` reports **`UNDERPOWERED`** in every run, never
+> `null` - a flat result there is not agreement with the literature, it is a result this
+> benchmark could not have resolved either way.
+>
+> The consequence, stated plainly: **StopBench v0.1 is unvalidated against any known
+> external effect.** It has a calibration arm and that arm cannot calibrate anything at
+> this N.
+>
+> Every run computes what it would take. On the offline demo below that is roughly
+> **3,600 items** on the context side and **4,000** on the instruction side, against the
+> 150 shipped - and since required N scales with the *square* of the ratio, adding a few
+> hundred does not move it. Growing the dataset is
+> [open issue 11](docs/open-issues/11-grow-qa-boolean.md), the single highest-value
+> contribution anyone could make here. (Those two figures come from the synthetic demo, so
+> they describe the fixture's variance; a real model will need its own number, which its
+> own run prints.)
+
+The verdict is machine-enforced, not editorial: `stopbench.stats.classify` returns
+`underpowered` whenever an arm's declared target is smaller than the run's MDE, and the
+rendered report prints it in bold beside the required item count.
 [`docs/interventions.md`](docs/interventions.md) states every rule in plain English so you
 can check the implementation against the claim.
 
@@ -254,9 +293,14 @@ Full sourcing, including the claims this project may not make, is in
 
 ## Honest limitations
 
-- **250 items is small.** The minimum detectable effect on `qa-boolean` runs at roughly
-  3-12 percentage points. A one-point article effect of the kind LLM-Microscope reports is
-  **below what this dataset can resolve.** Read the MDE column before believing a null.
+- **The pipeline is unvalidated against any known external effect.** The `articles`
+  replication target is 1 point; the MDE is 3-12 points; the arm can only report
+  **`UNDERPOWERED`**. Nothing StopBench currently measures is corroborated by an
+  independent published number. This is the headline limitation and it is
+  [issue 11](docs/open-issues/11-grow-qa-boolean.md).
+- **250 items is small**, which is why the above is true. Read the `Verdict` and `MDE`
+  columns before believing any flat result, and treat a `null` on an arm with no declared
+  target as "nothing bigger than the MDE" rather than "no effect".
 - **Submitted results are self-reported.** We validate structure, not honesty.
 - **Two tasks, English only, deterministic scorers.** So this measures format-and-fact
   tasks, not open-ended generation.

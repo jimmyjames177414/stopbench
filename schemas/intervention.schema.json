@@ -4,20 +4,59 @@
   "title": "CXS Intervention v0.1",
   "description": "A named, reproducible transformation of the context. kind 'noop' is the control arm and is mandatory in any experiment that reports an effect: an effect size without a control is not reportable.",
   "type": "object",
-  "required": ["id", "kind", "description", "deterministic"],
+  "required": [
+    "id",
+    "kind",
+    "description",
+    "deterministic"
+  ],
   "properties": {
-    "id": { "type": "string", "minLength": 1 },
-    "kind": { "enum": ["remove", "replace", "reorder", "noop"] },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "remove",
+        "replace",
+        "reorder",
+        "noop"
+      ]
+    },
     "selector": {
       "type": "object",
       "properties": {
-        "type": { "type": "string" },
+        "type": {
+          "type": "string"
+        },
         "value": {}
       }
     },
-    "description": { "type": "string", "minLength": 1 },
-    "deterministic": { "type": "boolean" },
-    "implementation": { "type": "string" }
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deterministic": {
+      "type": "boolean"
+    },
+    "implementation": {
+      "type": "string"
+    },
+    "replication_target": {
+      "description": "StopBench extension: the externally published effect this intervention exists to reproduce, in score units (0.01 == 1 accuracy point). Present only on replication controls. An arm carrying one can be reported as UNDERPOWERED when the run's MDE exceeds it, which is not the same as a null.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "replication_target_source": {
+      "description": "StopBench extension: citation for replication_target.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
   },
   "additionalProperties": true
 }

@@ -23,20 +23,58 @@ them, and the tests in `tests/test_interventions.py` are the tiebreaker.
    word-level interventions and refused by `semantic-redundancy`, where replacing a whole
    restated sentence with a placeholder would not mean anything.
 
-## Why `articles` is here
+## Why `articles` is here, and why it does not work yet
 
 `articles` is fully covered by prior work: **LLM-Microscope** (arXiv:2502.15007) removed
 articles, punctuation and stopwords and measured roughly a one-point effect on MMLU at 8B
 scale. Shipping it again claims nothing new.
 
-It is here as a **replication control**. A pipeline that cannot reproduce a known small
-effect is a broken pipeline, and you cannot tell a real null result from a broken tokenizer
-without one. Every StopBench run should be read with `articles` in view: if it comes back
-implausibly large, or implausibly zero with a suspiciously wide interval, the run is
-telling you something about the harness rather than about the model.
+It is here as a **replication target**: an arm whose job is to reproduce a known external
+number, so that a run which comes back implausibly large, or implausibly flat, is telling
+you something about the harness rather than about the model. That is the intent.
 
-That is a methodological strength and it is the reason one of six slots is spent on
-something already published.
+**At v0.1 the intent is not met, and this is the honest statement of it.**
+
+The published effect is about **1 accuracy point**. With 250 self-authored items the
+minimum detectable effect on `qa-boolean` runs at roughly **3 to 12 points** depending on
+how variable the per-item differences are. The target sits *below* the floor. So:
+
+- A flat `articles` result in a StopBench v0.1 run is **not** agreement with
+  LLM-Microscope. It is a result the benchmark could not have resolved either way.
+- Every run therefore reports `articles` as **`UNDERPOWERED`**, never as `null`. The
+  distinction is machine-enforced: `stopbench.stats.classify` returns `underpowered`
+  whenever an arm's declared target is smaller than the run's MDE, and the rendered report
+  shouts it in bold and prints the item count that would be needed.
+- The consequence, stated plainly: **the StopBench pipeline is currently unvalidated
+  against any known external effect.** It has a calibration arm, and that arm cannot
+  calibrate anything at this N. Nothing in the six categories' results is corroborated by
+  an independent published measurement.
+
+This was a design error in the v0.1 plan - asking for a calibration control without
+checking whether the dataset could resolve one - and it is recorded here rather than
+softened, because a benchmark that quietly prints a small flat number and calls it a
+replication has claimed something it did not do.
+
+**What would fix it.** The report computes the required N from the variability it actually
+observed. On the committed synthetic demo that is roughly **3,600 to 4,000 items** against
+the 150 shipped. Growing `qa-boolean` to that size is
+[open issue 11](open-issues/11-grow-qa-boolean.md). Until then, read `articles` as an
+unresolved arm and the rest of the table as uncalibrated.
+
+### Declaring a target on another intervention
+
+Add two keys to its YAML and the machinery does the rest:
+
+```yaml
+replication_target_pp: 1.0
+replication_target_source: >
+  Author, arXiv:NNNN.NNNNN: what was measured, on what, at what scale.
+```
+
+Only declare one when a published measurement genuinely exists. An arm with no declared
+target reports `null`, which the report explicitly defines as *nothing larger than this
+run's MDE* rather than *no effect* - a weaker claim, and the honest one when nobody has
+said what size of effect would matter.
 
 ---
 

@@ -15,7 +15,40 @@ Two things in this project are versioned separately from the package and matter 
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **Power verdicts.** Every arm now reports `power_verdict`: `effect` when the interval
+  excludes zero, **`UNDERPOWERED`** when it does not and the arm's declared replication
+  target is smaller than the run's MDE, and `null` otherwise. The rendered report shouts
+  the middle one in bold and explains that an arm with no declared target reports `null`
+  meaning only "nothing larger than this run's MDE".
+- **Declared replication targets.** An intervention may name the published effect it exists
+  to reproduce (`replication_target_pp` plus its source) in its YAML. Only `articles` has
+  one: 1 accuracy point, from LLM-Microscope (arXiv:2502.15007). It travels in the CXS
+  intervention spec, so a report rebuilt from raw trials still knows what each arm was
+  trying to detect.
+- **Required-N estimation.** `stats.items_needed_for` inverts the MDE formula and every
+  targeted arm prints the item count that would resolve its target at the variability that
+  run observed. Reported in `report.json`, `report.md`, and the README.
+- Open issue 11: grow `qa-boolean` until the replication control can resolve 1 pp.
+
+### Changed
+
+- **`articles` is reframed from a replication *control* to a replication *target* that
+  v0.1 cannot meet.** The published effect is ~1 pp; the MDE on 250 items is 3-12 pp, so
+  the arm can only ever report `UNDERPOWERED`. The consequence is now stated in the README,
+  in `docs/interventions.md` and in every rendered report: **the pipeline is unvalidated
+  against any known external effect.** This corrects a v0.1 design error - asking for a
+  calibration arm without checking whether the dataset could resolve one - rather than
+  leaving a small flat number to be misread as agreement with the literature.
+- `report.md` gains a `Verdict` column and a per-arm replication note.
+
+### Note on CXS
+
+CXS 0.1.1 adds an optional `Outcome.verdict` enum (`true` / `false` / `inconclusive` /
+`error`). StopBench's field above is deliberately named `power_verdict` to avoid the
+collision: it is a statement about statistical power, not about whether a trial passed.
+StopBench has **not** yet adopted `Outcome.verdict`; see the note in `schemas/README.md`.
 
 ## [0.1.0] - 2026-09-02
 

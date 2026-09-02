@@ -8,10 +8,19 @@ description: >
   standalone words, except inside code, URLs, and a short list of proper names in which
   the article is part of the name.
 
-# Kept deliberately as a REPLICATION CONTROL. LLM-Microscope (arXiv:2502.15007) already
-# measured article removal, at roughly one point of accuracy on MMLU at 8B scale. A
-# pipeline that cannot reproduce a known small effect is a broken pipeline, so this
-# category is here to calibrate the others, not to claim a new finding.
+# Kept deliberately as a REPLICATION TARGET. LLM-Microscope (arXiv:2502.15007) already
+# measured article removal, at roughly one point of accuracy on MMLU at 8B scale. The
+# intent is to calibrate the pipeline against a known external effect rather than to
+# claim a new finding.
+#
+# Declaring the target below is what lets a run say UNDERPOWERED instead of quietly
+# printing a small flat number and implying agreement. At v0.1 the shipped datasets
+# CANNOT resolve one accuracy point, so this arm reports UNDERPOWERED and the pipeline
+# is unvalidated against the effect. See docs/interventions.md and docs/open-issues/11.
+replication_target_pp: 1.0
+replication_target_source: >
+  LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on
+  MMLU at 8B scale.
 words:
   - a
   - an

@@ -154,6 +154,11 @@ def _cmd_list() -> int:
     for name in interventions.available():
         intervention = interventions.get(name)
         print(f"  {name:22s} {intervention.description.splitlines()[0]}")
+        if intervention.replication_target is not None:
+            print(
+                f"  {'':22s} replication target {intervention.replication_target * 100:.2f} pp "
+                f"- {intervention.replication_target_source}"
+            )
     print()
     print("Scorers:")
     for name in scorers.available():

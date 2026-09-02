@@ -105,6 +105,97 @@ def test_estimate_reports_n_repeats_and_an_interval() -> None:
     assert set(effect.to_dict()) >= {"ci_low", "ci_high", "n_items", "repeats", "mde", "p_holm"}
 
 
+# --------------------------------------------------------------------------------------
+# Power verdicts: telling "no effect" apart from "we could not have seen one"
+# --------------------------------------------------------------------------------------
+
+
+def test_an_interval_excluding_zero_is_an_effect() -> None:
+    assert stats.classify(ci_low=-0.32, ci_high=-0.15, mde=0.11, target=None) == "effect"
+    assert stats.classify(ci_low=0.02, ci_high=0.09, mde=0.11, target=0.01) == "effect"
+
+
+def test_a_flat_result_below_its_declared_target_is_underpowered_not_null() -> None:
+    """The whole point. A target of 1pp under an MDE of 5pp is unresolvable, and calling
+    that a null would claim a replication the run did not perform."""
+    assert stats.classify(ci_low=-0.011, ci_high=0.06, mde=0.0493, target=0.01) == "underpowered"
+
+
+def test_a_flat_result_the_run_could_have_resolved_is_a_null() -> None:
+    assert stats.classify(ci_low=-0.004, ci_high=0.004, mde=0.005, target=0.01) == "null"
+
+
+def test_a_flat_result_with_no_declared_target_is_a_null() -> None:
+    """There is nothing to be underpowered against, so the weaker label is the honest one."""
+    assert stats.classify(ci_low=-0.05, ci_high=0.05, mde=0.09, target=None) == "null"
+
+
+def test_items_needed_inverts_the_mde_formula() -> None:
+    differences = [1.0, 0.0] * 60
+    sd = stats.stdev(differences)
+    needed = stats.items_needed_for(0.01, sd)
+    assert needed is not None
+    # Feeding that N back through the MDE formula lands on the target, within rounding.
+    achieved = (stats.Z_ALPHA_TWO_SIDED + stats.Z_POWER_80) * sd / math.sqrt(needed)
+    assert achieved == pytest.approx(0.01, rel=1e-3)
+
+
+def test_items_needed_grows_with_the_square_of_the_ratio() -> None:
+    """Halving the target quadruples the items, which is why 'add a few more' does not work."""
+    coarse = stats.items_needed_for(0.02, 0.2)
+    fine = stats.items_needed_for(0.01, 0.2)
+    assert coarse is not None
+    assert fine is not None
+    assert fine / coarse == pytest.approx(4.0, rel=0.01)
+
+
+def test_items_needed_is_undefined_without_variance_or_target() -> None:
+    assert stats.items_needed_for(0.01, 0.0) is None
+    assert stats.items_needed_for(0.0, 0.2) is None
+
+
+def test_estimate_labels_an_unresolvable_target_and_prints_the_required_n() -> None:
+    control = {f"i{n}": float(n % 2) for n in range(60)}
+    treatment = {f"i{n}": float((n + 1) % 2) for n in range(60)}
+    effect = stats.estimate(
+        arm="articles@context",
+        intervention_id="articles",
+        side="context",
+        control=control,
+        treatment=treatment,
+        repeats=3,
+        token_deltas=[-2] * 60,
+        resamples=400,
+        seed=1,
+        replication_target=0.01,
+        replication_target_source="LLM-Microscope, arXiv:2502.15007",
+    )
+    assert effect.replication_target == 0.01
+    assert effect.mde > effect.replication_target
+    assert effect.power_verdict == "underpowered"
+    assert effect.n_for_target is not None
+    assert effect.n_for_target > effect.n_items
+    assert effect.to_dict()["power_verdict"] == "underpowered"
+
+
+def test_estimate_without_a_target_reports_no_required_n() -> None:
+    control = {f"i{n}": 1.0 for n in range(20)}
+    effect = stats.estimate(
+        arm="temporal@context",
+        intervention_id="temporal",
+        side="context",
+        control=control,
+        treatment=dict(control),
+        repeats=1,
+        token_deltas=[0] * 20,
+        resamples=200,
+        seed=1,
+    )
+    assert effect.replication_target is None
+    assert effect.n_for_target is None
+    assert effect.power_verdict == "null"
+
+
 def test_a_report_without_a_control_arm_is_refused() -> None:
     """An effect size without a control is not an effect size, and this raises rather
     than quietly reporting the treatment mean as if it were one."""

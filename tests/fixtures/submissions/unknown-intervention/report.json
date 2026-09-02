@@ -1,11 +1,11 @@
 {
   "cxs_version": "0.1",
-  "experiment_id": "01M1HZ87M3YHSNRPZS6Q79GYVW",
+  "experiment_id": "01M1J2V08W37T97ES2WD0AY1J8",
   "tool": {
     "name": "stopbench",
     "version": "0.1.0"
   },
-  "created_at": "2026-09-02T21:08:58Z",
+  "created_at": "2026-09-02T22:11:39Z",
   "model": {
     "provider": "mock",
     "base_url": null,
@@ -14,7 +14,7 @@
       "temperature": 0.0,
       "max_tokens": 64
     },
-    "observed_at": "2026-09-02T21:08:58Z"
+    "observed_at": "2026-09-02T22:11:38Z"
   },
   "dataset": {
     "name": "qa-boolean/v1",
@@ -64,7 +64,11 @@
       "mde": 0.37026640209144324,
       "sd_diff": 0.5910516942393093,
       "mean_token_delta": -0.55,
-      "bootstrap_resamples": 10000
+      "bootstrap_resamples": 10000,
+      "power_verdict": "null",
+      "replication_target": null,
+      "replication_target_source": null,
+      "n_for_target": null
     },
     {
       "arm": "negation@instruction",
@@ -82,7 +86,11 @@
       "mde": 0.12342213403048108,
       "sd_diff": 0.1970172314131031,
       "mean_token_delta": -3.4,
-      "bootstrap_resamples": 10000
+      "bootstrap_resamples": 10000,
+      "power_verdict": "null",
+      "replication_target": null,
+      "replication_target_source": null,
+      "n_for_target": null
     },
     {
       "arm": "subjunctive-mood@context",
@@ -100,7 +108,11 @@
       "mde": 0.37026640209144324,
       "sd_diff": 0.5910516942393093,
       "mean_token_delta": -0.55,
-      "bootstrap_resamples": 10000
+      "bootstrap_resamples": 10000,
+      "power_verdict": "null",
+      "replication_target": null,
+      "replication_target_source": null,
+      "n_for_target": null
     }
   ],
   "totals": {

@@ -144,6 +144,43 @@ def test_every_reported_effect_carries_n_repeats_and_an_interval(small_run: RunR
             assert effect[field] is not None, field
 
 
+def test_the_articles_control_is_reported_as_underpowered_not_null(
+    qa_dataset: Dataset, tmp_path: Path
+) -> None:
+    """v0.1 cannot resolve the 1pp target this arm exists to reproduce, so it must never
+    render as a null. The report has to say so in words a reader cannot skim past."""
+    result = run(
+        _config(qa_dataset, interventions=[get("articles")], sides=["context"], limit=30),
+        MockProvider(),
+        model="mock",
+        params={"temperature": 0.0},
+        out_dir=tmp_path,
+    )
+    effect = next(e for e in result.report["effects"] if e["arm"] == "articles@context")
+    assert effect["replication_target"] == pytest.approx(0.01)
+    assert effect["mde"] > effect["replication_target"]
+    assert effect["power_verdict"] == "underpowered"
+    assert effect["n_for_target"] > effect["n_items"]
+
+    rendered = (result.directory / "report.md").read_text(encoding="utf-8")
+    assert "**UNDERPOWERED**" in rendered
+    assert "is UNDERPOWERED, not null" in rendered
+    assert "unvalidated" in rendered
+    assert f"{int(effect['n_for_target']):,} items" in rendered
+
+
+def test_an_arm_without_a_target_renders_a_plain_null(small_run: RunResult) -> None:
+    effect = next(e for e in small_run.report["effects"] if e["intervention_id"] == "negation")
+    assert effect["replication_target"] is None
+    assert effect["n_for_target"] is None
+    assert effect["power_verdict"] in {"effect", "null"}
+
+
+def test_the_verdict_legend_explains_what_a_bare_null_means(small_run: RunResult) -> None:
+    rendered = (small_run.directory / "report.md").read_text(encoding="utf-8")
+    assert "nothing larger than this run's MDE" in rendered
+
+
 def test_rendered_markdown_states_n_and_the_interval(small_run: RunResult) -> None:
     text = (small_run.directory / "report.md").read_text(encoding="utf-8")
     assert "N items" in text

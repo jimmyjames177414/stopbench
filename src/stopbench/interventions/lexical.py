@@ -60,6 +60,8 @@ class LexicalIntervention(Intervention):
         selector: dict[str, Any],
         rule: LexicalRule,
         kind: str = "remove",
+        replication_target: float | None = None,
+        replication_target_source: str | None = None,
     ) -> None:
         self.id = id
         self.description = description
@@ -67,6 +69,8 @@ class LexicalIntervention(Intervention):
         self.rule = rule
         self.kind = kind
         self.supports_mask = True
+        self.replication_target = replication_target
+        self.replication_target_source = replication_target_source
 
     def _transform(self, text: str, mode: Mode) -> str:
         tokens = tokenize(text)
@@ -188,6 +192,17 @@ def load_lexical(name: str) -> LexicalIntervention:
         selector=dict(spec["selector"]),
         rule=rule,
         kind=str(spec.get("kind", "remove")),
+        # Declared in accuracy points in the YAML; carried in score units internally.
+        replication_target=(
+            float(spec["replication_target_pp"]) / 100.0
+            if spec.get("replication_target_pp") is not None
+            else None
+        ),
+        replication_target_source=(
+            str(spec["replication_target_source"]).strip()
+            if spec.get("replication_target_source")
+            else None
+        ),
     )
 
 

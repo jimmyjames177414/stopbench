@@ -50,6 +50,12 @@ class Intervention(abc.ABC):
     selector: dict[str, Any]
     #: ``--mode mask`` only makes sense for word-level rules.
     supports_mask: bool = True
+    #: The externally published effect this intervention exists to reproduce, in score
+    #: units (0.01 == 1 accuracy point), with its source. Set only for replication
+    #: controls. An arm with a target can be reported as UNDERPOWERED when the run's
+    #: MDE is larger than it; an arm without one can only ever report a weaker null.
+    replication_target: float | None = None
+    replication_target_source: str | None = None
 
     def apply(self, text: str, *, mode: Mode = "delete") -> str:
         """Transform ``text``, leaving protected spans untouched."""
@@ -84,6 +90,14 @@ class Intervention(abc.ABC):
             "deterministic": True,
             "implementation": f"stopbench.interventions.{self.id.replace('-', '_')}:"
             f"{IMPLEMENTATION_VERSION}",
+            **(
+                {
+                    "replication_target": self.replication_target,
+                    "replication_target_source": self.replication_target_source,
+                }
+                if self.replication_target is not None
+                else {}
+            ),
         }
 
 

@@ -1,11 +1,11 @@
 {
   "cxs_version": "0.9",
-  "experiment_id": "01M1HZ87M3YHSNRPZS6Q79GYVW",
+  "experiment_id": "01M1J2V08W37T97ES2WD0AY1J8",
   "tool": {
     "name": "stopbench",
     "version": "0.1.0"
   },
-  "created_at": "2026-09-02T21:08:58Z",
+  "created_at": "2026-09-02T22:11:39Z",
   "models": [
     {
       "provider": "mock",
@@ -15,7 +15,7 @@
         "temperature": 0.0,
         "max_tokens": 64
       },
-      "observed_at": "2026-09-02T21:08:58Z"
+      "observed_at": "2026-09-02T22:11:38Z"
     }
   ],
   "interventions": [

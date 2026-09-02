@@ -51,11 +51,20 @@ def build_report(
             "reportable, and StopBench will not print one"
         )
 
+    # Replication targets travel in the manifest's intervention specs, so a report
+    # rebuilt from raw trials months later still knows what each arm was trying to detect.
+    targets = {
+        str(spec["id"]): (spec.get("replication_target"), spec.get("replication_target_source"))
+        for spec in manifest.interventions
+        if spec.get("replication_target") is not None
+    }
+
     effects: list[stats.Effect] = []
     for arm, item_means in sorted(arm_item_means.items()):
         if arm == NOOP_ID:
             continue
         intervention_id, _, side = arm.partition("@")
+        target, target_source = targets.get(intervention_id, (None, None))
         effects.append(
             stats.estimate(
                 arm=arm,
@@ -67,6 +76,8 @@ def build_report(
                 token_deltas=token_deltas.get(arm, []),
                 resamples=resamples,
                 seed=seed,
+                replication_target=target,
+                replication_target_source=target_source,
             )
         )
     effects = stats.apply_holm(effects)
@@ -218,6 +229,58 @@ def _pp(value: float) -> str:
     return f"{value * 100:+.2f}"
 
 
+def _verdict_label(verdict: str) -> str:
+    """Shout the one that matters. An unresolvable arm should not read like a null."""
+    return "**UNDERPOWERED**" if verdict == "underpowered" else f"`{verdict}`"
+
+
+def _source_text(effect: dict[str, Any]) -> str:
+    source = str(effect.get("replication_target_source") or "source not recorded")
+    return source.rstrip().rstrip(".")
+
+
+def _replication_notes(report: dict[str, Any]) -> list[str]:
+    """Per-arm prose for any arm carrying a declared replication target.
+
+    This is where the benchmark states, in words, whether it actually validated itself
+    against a known external effect - and if not, how many items it would take.
+    """
+    lines: list[str] = []
+    for effect in report.get("effects", []):
+        target = effect.get("replication_target")
+        if target is None:
+            continue
+        arm = str(effect.get("arm", "?"))
+        mde_pp = float(effect["mde"]) * 100
+        target_pp = float(target) * 100
+        lines.append("")
+        if effect.get("power_verdict") == "underpowered":
+            needed = effect.get("n_for_target")
+            needed_text = (
+                f"Detecting {target_pp:.2f} pp at the variability observed in this run "
+                f"would need about **{int(needed):,} items** (this run used "
+                f"{effect['n_items']})."
+                if needed
+                else "This run showed no item-level variance, so a required N cannot be "
+                "estimated from it."
+            )
+            lines.append(
+                f"> **`{arm}` is UNDERPOWERED, not null.** It carries a replication target "
+                f"of {target_pp:.2f} pp ({_source_text(effect)}), "
+                f"and this run's MDE is {mde_pp:.2f} pp. The target is below what this run "
+                f"can resolve, so a flat result here is **not** agreement with the published "
+                f"effect and the pipeline is **unvalidated** against it. {needed_text}"
+            )
+        else:
+            lines.append(
+                f"> `{arm}` carries a replication target of {target_pp:.2f} pp "
+                f"({_source_text(effect)}). This "
+                f"run's MDE is {mde_pp:.2f} pp, so the target is resolvable and the verdict "
+                f"above is interpretable as a replication result."
+            )
+    return lines
+
+
 def render_markdown(report: dict[str, Any]) -> str:
     """Human-readable report. Every number carries N, repeats and an interval."""
     model = report.get("model", {})
@@ -250,19 +313,20 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append("## Effects versus the control arm")
     lines.append("")
     lines.append(
-        "| Intervention | Side | Accuracy | Effect (pp) | 95% CI (pp) | p | p (Holm) | MDE (pp) | Mean token delta |"
+        "| Intervention | Side | Accuracy | Effect (pp) | 95% CI (pp) | Verdict | p | p (Holm) | MDE (pp) | Mean token delta |"
     )
-    lines.append("|---|---|---|---|---|---|---|---|---|")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|")
     for effect in report.get("effects", []):
         lines.append(
-            "| `{intervention}` | {side} | {acc:.2f}% | {eff} | [{low}, {high}] | {p:.4f} | "
-            "{holm:.4f} | {mde} | {delta:+.1f} |".format(
+            "| `{intervention}` | {side} | {acc:.2f}% | {eff} | [{low}, {high}] | {verdict} | "
+            "{p:.4f} | {holm:.4f} | {mde} | {delta:+.1f} |".format(
                 intervention=effect["intervention_id"],
                 side=effect.get("side") or "-",
                 acc=effect["treatment_mean"] * 100,
                 eff=_pp(effect["effect"]),
                 low=_pp(effect["ci_low"]),
                 high=_pp(effect["ci_high"]),
+                verdict=_verdict_label(str(effect.get("power_verdict", "null"))),
                 p=effect["p_value"],
                 holm=effect["p_holm"],
                 mde=f"{effect['mde'] * 100:.2f}",
@@ -274,9 +338,17 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"Effect is the paired per-item difference against the `noop` control over "
         f"{report['n_items']} items and {report['repeats']} repeats. Intervals are 95% "
         f"bootstrap percentile CIs over items. MDE is the smallest effect this run could "
-        f"have detected at 80% power; a null result inside the MDE means underpowered, "
-        f"not absent."
+        f"have detected at 80% power."
     )
+    lines.append("")
+    lines.append(
+        "**Verdict** is `effect` when the interval excludes zero; **`UNDERPOWERED`** when "
+        "it does not and the arm's declared replication target is smaller than the MDE, "
+        "which is not evidence of absence; and `null` otherwise. An arm with no declared "
+        "target reports `null` meaning only *nothing larger than this run's MDE*, which is "
+        "a weaker claim than *no effect*."
+    )
+    lines.extend(_replication_notes(report))
     if report.get("notes"):
         lines.append("")
         lines.append(f"> {report['notes']}")

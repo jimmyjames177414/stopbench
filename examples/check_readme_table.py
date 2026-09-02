@@ -57,8 +57,7 @@ def demo_table(dataset_name: str, out_dir: Path) -> str:
     rendered = render_markdown(result.report)
     control = next(line for line in rendered.splitlines() if line.startswith("- **Control (noop)"))
     start = rendered.index("| Intervention |")
-    end = rendered.index("\n\n", start)
-    return f"{control}\n\n{rendered[start:end]}"
+    return f"{control}\n\n{rendered[start:].strip()}"
 
 
 def block(name: str) -> tuple[re.Pattern[str], str, str]:

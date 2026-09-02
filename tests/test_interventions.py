@@ -291,6 +291,24 @@ def test_spec_is_cxs_shaped(intervention_id: str) -> None:
     assert spec["implementation"].startswith("stopbench.interventions.")
 
 
+def test_only_articles_declares_a_replication_target() -> None:
+    """A target is a claim that somebody published a number. Only one of ours has."""
+    assert get("articles").replication_target == pytest.approx(0.01)
+    assert "2502.15007" in (get("articles").replication_target_source or "")
+    for name in ALL_IDS:
+        if name != "articles":
+            assert get(name).replication_target is None, name
+
+
+def test_the_replication_target_travels_in_the_cxs_spec() -> None:
+    """So a report rebuilt from raw trials months later still knows what the arm was
+    trying to detect, and can still say it failed to."""
+    spec = get("articles").to_spec()
+    assert spec["replication_target"] == pytest.approx(0.01)
+    assert "arXiv" in str(spec["replication_target_source"])
+    assert "replication_target" not in get("negation").to_spec()
+
+
 def test_unknown_intervention_names_the_alternatives() -> None:
     with pytest.raises(KeyError, match="articles"):
         get("subjunctive-mood")

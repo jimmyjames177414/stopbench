@@ -20,6 +20,12 @@ verbatim if you prefer working that way.
 | [08-discourse-markers.md](08-discourse-markers.md) | Discourse markers | **No** |
 | [09-hedging.md](09-hedging.md) | Hedges and epistemic markers | **No** |
 | [10-case-and-whitespace.md](10-case-and-whitespace.md) | Casing and whitespace normalisation | Partly - FormatSpread |
+| [11-grow-qa-boolean.md](11-grow-qa-boolean.md) | **`help-wanted`:** grow the dataset until the `articles` replication control can resolve 1 pp | n/a |
+
+Issue 11 is not a new category and is the most consequential item on this page: at
+v0.1 the `articles` replication control **cannot resolve the effect it exists to
+reproduce**, so the pipeline is unvalidated against any known external number. Read it
+before deciding what to work on.
 
 ## What every one of them needs
 
@@ -58,4 +64,6 @@ Also wanted, and larger than one category:
 - **Non-English datasets.** The whole question changes shape in a language with case
   marking or without articles, and that is interesting rather than an inconvenience.
 - **A leaderboard site** built from the committed `results/` directories.
+- **A variance analysis of `qa-boolean`.** Required N scales with `sd**2`, so reducing
+  per-item noise is worth as much as adding items. See issue 11.
 - **LLM-judge scoring with confound controls**, if you can design the controls.

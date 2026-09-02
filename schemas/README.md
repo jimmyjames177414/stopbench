@@ -42,5 +42,30 @@ Three fields are StopBench's own and are marked as extensions in the schemas:
 - `Trial.token_delta` - the length change the intervention caused. Length is a confound we
   report but cannot remove.
 
+- `Intervention.replication_target` and `replication_target_source` - the published effect
+  an arm exists to reproduce. Declaring it is what lets a run report **`UNDERPOWERED`**
+  rather than a misleading `null` when the target sits below the MDE.
+
 All of them sit under `additionalProperties: true`, so a reader that only knows base CXS
 can ignore them.
+
+## Not yet adopted: `Outcome.verdict` (CXS 0.1.1)
+
+CXS 0.1.1 adds an optional `Outcome.verdict` enum - `true` / `false` / `inconclusive` /
+`error` - because `passed` is a boolean and cannot carry a third outcome. The amendment is
+additive, so StopBench's existing output remains valid 0.1 and the vendored copies here
+have deliberately **not** been changed.
+
+It is not adopted yet, and the gap is real rather than cosmetic. StopBench's three scorers
+are binary and only ever produce `true` or `false`, so for them `passed` alone is
+conformant. But a **provider error** currently becomes `score: 0.0, passed: false`, which
+folds an unresolved trial into the failure rate - precisely what the amendment exists to
+prevent. The aggregate case is already guarded (the report prints the error count, the
+runner refuses to claim determinism and exits non-zero, and `submit` rejects a run above a
+5% error rate), but the individual record still misreports.
+
+Adopting it means emitting `verdict: "error"` and omitting `passed` for errored trials, and
+excluding them from the accuracy denominator rather than scoring them zero. That changes
+what the numbers mean, so it is a deliberate decision for the whole project family rather
+than a quiet edit here. Tracked as a known gap; do not read the current output as 0.1.1
+conformant.
