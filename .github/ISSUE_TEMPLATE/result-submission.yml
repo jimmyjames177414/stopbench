@@ -1,0 +1,44 @@
+name: Question about submitting a result
+description: Something about the submission path is unclear or refuses a run you think is valid.
+title: "[submission] "
+labels: [submission]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        To *submit* a result, open a pull request adding `results/<model>/<date>/` -
+        see [results/README.md](https://github.com/jimmyjames177414/stopbench/blob/main/results/README.md).
+        This form is for when that path does not work or does not make sense.
+
+  - type: textarea
+    id: output
+    attributes:
+      label: What `stopbench submit --check` printed
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why you think the run is valid
+      description: >
+        The gate rejects six things: no manifest, an effect missing its interval, a
+        `cxs_version` this build cannot read, an unknown intervention id, no `noop`
+        control arm, and an error rate above 5%. If you are hitting one of those and
+        believe it is wrong, say which and why.
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: Model and serving stack
+      placeholder: "qwen3:8b via ollama 0.5.4, q4_K_M"
+
+  - type: input
+    id: version
+    attributes:
+      label: stopbench version
+    validations:
+      required: true

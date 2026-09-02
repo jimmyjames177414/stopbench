@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The whole suite runs with no secrets configured at all. If a test needs a real model
+  # endpoint it must be marked @pytest.mark.live, and live tests are deselected here.
+  test:
+    name: py${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          # One macOS and one Windows job to catch path assumptions.
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install
+        run: uv sync --python ${{ matrix.python-version }} --extra dev
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format check
+        run: uv run ruff format --check .
+
+      - name: Types
+        run: uv run mypy --strict src/
+
+      - name: Tests
+        run: uv run pytest -m "not live"
+
+  # A pull request that adds or edits a results directory is re-validated here. CI checks
+  # structure, a control arm, and an interval on every number. It CANNOT re-run the
+  # submitter's model, so a passing check means "well-formed", not "verified".
+  validate-submissions:
+    name: validate submitted results
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install
+        run: uv sync --extra dev
+
+      - name: Validate the committed fixture
+        run: uv run stopbench submit tests/fixtures/submissions/good --check
+
+      - name: Every malformed fixture must still be rejected
+        shell: bash
+        run: |
+          for fixture in missing-manifest missing-intervals wrong-version unknown-intervention; do
+            if uv run stopbench submit "tests/fixtures/submissions/$fixture" --check; then
+              echo "::error::$fixture was accepted; the submission gate is broken"
+              exit 1
+            fi
+            echo "rejected $fixture as expected"
+          done
+
+      - name: Validate every committed results directory
+        shell: bash
+        run: |
+          shopt -s nullglob
+          found=0
+          for manifest in results/*/*/manifest.json; do
+            found=1
+            echo "checking $(dirname "$manifest")"
+            uv run stopbench submit "$(dirname "$manifest")" --check
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "No submitted results yet. The leaderboard is empty on purpose."
+          fi
+
+  # The README table is generated from a committed synthetic cassette, offline. This job
+  # re-runs it so a hand-edited table cannot survive a pull request.
+  demo-reproduces:
+    name: offline demo reproduces
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install
+        run: uv sync --extra dev
+
+      - name: Run the offline demo and diff it against the README
+        run: uv run python examples/check_readme_table.py

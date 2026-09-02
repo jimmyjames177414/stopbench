@@ -1,0 +1,64 @@
+name: An intervention mangles some text
+description: A word list or a repair rule produces the wrong output for some input.
+title: "[intervention] "
+labels: [bug, intervention]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        The most useful report here is a string. "`the Hague` becomes `Hague`" is
+        complete and actionable on its own.
+
+  - type: dropdown
+    id: intervention
+    attributes:
+      label: Which intervention
+      options:
+        - articles
+        - negation
+        - pronouns
+        - temporal
+        - exception-language
+        - semantic-redundancy
+        - the shared repair layer (whitespace, punctuation, capitalisation)
+        - the protection layer (code fences, inline code, URLs, emails)
+    validations:
+      required: true
+
+  - type: textarea
+    id: input
+    attributes:
+      label: Input text
+      description: Exactly what you passed, as it was.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What you got
+      description: "Output of `stopbench apply <intervention> --text '...'`"
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+      description: >
+        If the expectation is arguable, say why. Roughly half of these calls are judgement
+        calls and the argument is the interesting part. Check
+        `docs/interventions.md` first - the decision may already be written down there,
+        in which case this is a request to change it rather than a bug.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Output of `stopbench --version`"
+    validations:
+      required: true

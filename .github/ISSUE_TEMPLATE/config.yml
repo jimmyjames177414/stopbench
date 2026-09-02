@@ -1,0 +1,16 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Implement one of the ten specified interventions
+    url: https://github.com/jimmyjames177414/stopbench/tree/main/docs/open-issues
+    about: >
+      Ten linguistic categories are fully specified and unimplemented. Each file has the
+      prose rule, the starting word list, the adversarial cases its tests must cover, and
+      the prior art to cite. Most need no new Python.
+  - name: Submit a result for a model
+    url: https://github.com/jimmyjames177414/stopbench/blob/main/results/README.md
+    about: >
+      Four commands and a pull request. You need nothing from the maintainer. Results are
+      self-reported and schema-validated, not independently verified.
+  - name: Report a security issue privately
+    url: https://github.com/jimmyjames177414/stopbench/security/advisories/new
+    about: Please do not open a public issue for anything exploitable.

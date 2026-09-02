@@ -1,0 +1,73 @@
+name: Something else is broken
+description: A crash, a wrong number, a CLI problem, or a provider that will not talk.
+title: "[bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: The command you ran
+      description: >
+        Please redact any API key or internal endpoint. If it involves a results
+        directory, `manifest.json` and `report.json` are usually enough - do not paste
+        `trials.jsonl`.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Output of `stopbench --version`"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Python and OS
+      placeholder: "3.12.3 on Ubuntu 24.04"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - mock (offline)
+        - cassette (offline)
+        - openai-compatible - Ollama
+        - openai-compatible - vLLM
+        - openai-compatible - LM Studio or llama.cpp
+        - openai-compatible - a hosted API
+        - not applicable
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: offline
+    attributes:
+      label: Does it also happen offline?
+      description: >
+        Trying `--provider mock` separates a StopBench bug from an endpoint problem, and
+        makes the report far easier to act on.
+      options:
+        - label: I tried it with `--provider mock` and it still happens
+        - label: It only happens against a real endpoint
+        - label: Not applicable
