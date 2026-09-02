@@ -1,0 +1,61 @@
+id: negation
+kind: remove
+selector:
+  type: lexical_class
+  value: negation
+description: >
+  Delete negation markers (not, never, no, without, neither, nor) and rewrite negated
+  contractions to their positive form, so that "don't" becomes "do" and "cannot"
+  becomes "can".
+
+words:
+  - not
+  - never
+  # Quoted because YAML 1.1 reads a bare `no` as the boolean false. The loader raises a
+  # readable error if you forget, but quoting is the fix.
+  - "no"
+  - without
+  - neither
+  - nor
+
+# A contraction cannot simply be deleted: dropping the "n't" from "can't" leaves "ca".
+# Each negated auxiliary is rewritten to the auxiliary it negates. Capitalisation of the
+# original token is preserved by textops.match_case, so "Don't" becomes "Do".
+replacements:
+  cannot: can
+  can't: can
+  won't: will
+  shan't: shall
+  don't: do
+  doesn't: does
+  didn't: did
+  isn't: is
+  aren't: are
+  wasn't: was
+  weren't: were
+  hasn't: has
+  haven't: have
+  hadn't: had
+  wouldn't: would
+  shouldn't: should
+  couldn't: could
+  mustn't: must
+  mightn't: might
+  needn't: need
+  daren't: dare
+  ain't: is
+
+keep_phrases: []
+skip_acronyms: false
+
+notes: >
+  Deliberately excluded: the negative quantifiers and pronouns "none", "nothing",
+  "nobody", "nowhere" and the affixes "un-", "in-", "non-", "-less". Deleting a word
+  such as "nothing" leaves a sentence with a missing argument rather than a positive
+  sentence, which is a different intervention; deleting an affix is morphology, not
+  lexis. Both are listed as open issues.
+
+  Known false positive: "No." used as an abbreviation for "number" is treated as a
+  negation marker and deleted. Documented in docs/interventions.md rather than
+  special-cased, because the guard would need to be sensitive to a following digit and
+  we would rather state the limitation than hide it.

@@ -1,0 +1,49 @@
+id: articles
+kind: remove
+selector:
+  type: lexical_class
+  value: articles
+description: >
+  Delete the definite and indefinite articles (a, an, the) wherever they appear as
+  standalone words, except inside code, URLs, and a short list of proper names in which
+  the article is part of the name.
+
+# Kept deliberately as a REPLICATION CONTROL. LLM-Microscope (arXiv:2502.15007) already
+# measured article removal, at roughly one point of accuracy on MMLU at 8B scale. A
+# pipeline that cannot reproduce a known small effect is a broken pipeline, so this
+# category is here to calibrate the others, not to claim a new finding.
+words:
+  - a
+  - an
+  - the
+
+# Proper names in which the article is part of the name. Removing it changes the
+# referent, so the phrase is protected as a unit. Add to this list freely: it is data.
+keep_phrases:
+  - the hague
+  - the netherlands
+  - the philippines
+  - the bahamas
+  - the maldives
+  - the gambia
+  - the vatican
+  - the bronx
+  - the beatles
+  - the guardian
+  - the economist
+  - the pentagon
+  - the alps
+  - the andes
+  - the thames
+  - the amazon
+  - the sudan
+  - the congo
+
+# "THE" in an all-caps heading really is an article, so acronym-skipping is off here.
+# Contrast with pronouns.yaml, where "IT" and "US" must survive.
+skip_acronyms: false
+
+notes: >
+  "an hour" becomes "hour": the indefinite article is genuinely an article regardless of
+  the phonological rule that selected the "an" form, and the token is deleted rather than
+  rewritten, so no "a hour" is ever produced. This is asserted by an adversarial test.

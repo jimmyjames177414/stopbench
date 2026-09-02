@@ -1,0 +1,45 @@
+id: exception-language
+kind: remove
+selector:
+  type: lexical_class
+  value: exception_language
+description: >
+  Delete the words and phrases that carve an exception out of a general statement
+  (except, unless, other than, apart from, aside from, excluding, barring), leaving both
+  the general rule and the excepted case in place but no longer connected.
+
+words:
+  - except
+  - unless
+  - excluding
+  - excepting
+  - barring
+  - besides
+
+phrases:
+  - except for
+  - except that
+  - except when
+  - other than
+  - apart from
+  - aside from
+  - save for
+  - but for
+  - with the exception of
+  - short of
+
+keep_phrases: []
+skip_acronyms: false
+
+notes: >
+  This is the category the portfolio cares most about, because it is the clearest case
+  of a word that a classical stopword list deletes and that a reader cannot afford to
+  lose: "delete every file except the manifest" and "delete every file the manifest"
+  are different instructions, and one of them is a data-loss incident.
+
+  Phrases are matched before single words, so "except for" is deleted as a unit rather
+  than leaving an orphan "for".
+
+  Deliberately excluded: bare "but" and bare "save", both of which are far more often an
+  ordinary conjunction and an ordinary verb than an exception marker. They are only
+  removed as part of the explicit phrases above.

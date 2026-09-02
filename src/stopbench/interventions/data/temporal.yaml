@@ -1,0 +1,57 @@
+id: temporal
+kind: remove
+selector:
+  type: lexical_class
+  value: temporal
+description: >
+  Delete words and phrases that order events in time (before, after, until, then,
+  already, previously, meanwhile), leaving the events themselves in place.
+
+words:
+  - before
+  - beforehand
+  - after
+  - afterwards
+  - afterward
+  - until
+  - till
+  - then
+  - already
+  - later
+  - earlier
+  - soon
+  - meanwhile
+  - subsequently
+  - previously
+  - eventually
+  - initially
+  - finally
+  - currently
+  - recently
+  - whenever
+  - during
+  - since
+
+phrases:
+  - prior to
+  - as soon as
+  - at the same time
+  - up to now
+  - from now on
+
+keep_phrases: []
+skip_acronyms: false
+
+notes: >
+  Deliberately excluded, each for a stated reason:
+
+  * "while" - equally often a contrastive conjunction ("while X is true, Y is false").
+  * "now" - most frequent use in instructions is discourse-marking ("now, return the
+    JSON"), not temporal.
+  * "still", "yet" - aspectual and often polarity-sensitive; "yet" additionally attaches
+    to negation, which would confound this category with the negation category.
+  * "once" - ambiguous between "one time" and "as soon as".
+
+  "since" is included even though it has a causal reading, because the temporal reading
+  dominates in the register these datasets use. That is a judgement call, and a
+  contributor who disagrees can delete one line of this file and re-run.

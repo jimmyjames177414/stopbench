@@ -1,0 +1,92 @@
+id: pronouns
+kind: remove
+selector:
+  type: lexical_class
+  value: pronouns
+description: >
+  Delete personal pronouns, possessive determiners and pronouns, and reflexive pronouns,
+  and rewrite pronoun contractions to the bare verb, so that "it's" becomes "is".
+
+words:
+  # First person
+  - i
+  - me
+  - my
+  - mine
+  - myself
+  - we
+  - us
+  - our
+  - ours
+  - ourselves
+  # Second person
+  - you
+  - your
+  - yours
+  - yourself
+  - yourselves
+  # Third person
+  - he
+  - him
+  - his
+  - himself
+  - she
+  - her
+  - hers
+  - herself
+  - it
+  - its
+  - itself
+  - they
+  - them
+  - their
+  - theirs
+  - themselves
+  - themself
+
+replacements:
+  i'm: am
+  i've: have
+  i'll: will
+  i'd: would
+  we're: are
+  we've: have
+  we'll: will
+  we'd: would
+  you're: are
+  you've: have
+  you'll: will
+  you'd: would
+  he's: is
+  he'll: will
+  he'd: would
+  she's: is
+  she'll: will
+  she'd: would
+  it's: is
+  it'll: will
+  it'd: would
+  they're: are
+  they've: have
+  they'll: will
+  they'd: would
+
+keep_phrases: []
+
+# "the IT department", "the US market", "HE mode". An all-caps multi-character token is
+# treated as an acronym and never deleted. Single-character "I" is unaffected by this
+# rule, because in English it is always the pronoun.
+skip_acronyms: true
+
+notes: >
+  Deliberately excluded, each for a stated reason:
+
+  * Relative and interrogative pronouns (who, whom, whose, which, that, what) - "that"
+    is ambiguous between a pronoun, a determiner and a complementiser, and deleting the
+    relativiser removes clause structure rather than reference. That is a separate
+    category and has its own open issue.
+  * Indefinite pronouns (someone, anyone, everything, nobody) - these carry quantifier
+    semantics; deleting them leaves a verb without an argument.
+  * "'d" is expanded to "would" rather than "had". The choice is ambiguous in English
+    and we take the more common reading; it is recorded here so the approximation is
+    visible rather than buried in code.

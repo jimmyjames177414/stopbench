@@ -1,0 +1,89 @@
+id: semantic-redundancy
+kind: remove
+selector:
+  type: sentence_similarity
+  value: jaccard>=0.6
+description: >
+  Delete a sentence when an earlier surviving sentence in the same text already says the
+  same thing, measured by content-word overlap. The first statement of an idea always
+  survives; only restatements are removed.
+
+# Two units count as the same idea when the Jaccard overlap of their content-word sets
+# reaches this value. 0.6 was chosen so that a genuine restatement using different
+# function words matches, while two instructions that merely share a topic do not.
+# Contributors who want a stricter or looser reading change one number here.
+threshold: 0.6
+
+# Units with fewer content words than this are never compared and never deleted.
+# Overlap between two three-word sentences is dominated by chance.
+min_content_words: 4
+
+# Closed-class words excluded from the content-word signature. Deliberately short: this
+# is a similarity helper, not a linguistic claim about what a stopword is. The whole
+# point of this repository is that the classical list is not to be trusted, so the list
+# here is used for one narrow mechanical purpose and nothing else.
+stopwords:
+  - a
+  - an
+  - the
+  - and
+  - or
+  - of
+  - to
+  - in
+  # Quoted: YAML 1.1 reads a bare `on` as the boolean true.
+  - "on"
+  - at
+  - by
+  - for
+  - with
+  - as
+  - is
+  - are
+  - was
+  - were
+  - be
+  - been
+  - being
+  - it
+  - its
+  - this
+  - that
+  - these
+  - those
+  - you
+  - your
+  - i
+  - we
+  - our
+  - they
+  - their
+  - he
+  - she
+  - do
+  - does
+  - did
+  - will
+  - would
+  - shall
+  - should
+  - can
+  - could
+  - may
+  - might
+  - must
+  - have
+  - has
+  - had
+  - from
+  - into
+  - than
+  - then
+  - so
+  - if
+  - but
+  - any
+  - all
+  - only
+  - just
+  - also
