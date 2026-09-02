@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/stopbench/schemas/model-descriptor.schema.json",
+  "title": "CXS ModelDescriptor v0.1",
+  "description": "Identifies what was asked, precisely enough to re-run it. params is recorded verbatim; seed is nullable because many providers ignore it and a run must state whether it was deterministic rather than implying it.",
+  "type": "object",
+  "required": ["provider", "model", "params"],
+  "properties": {
+    "provider": { "type": "string", "minLength": 1 },
+    "base_url": { "type": ["string", "null"] },
+    "model": { "type": "string", "minLength": 1 },
+    "params": { "type": "object" },
+    "observed_at": { "type": "string" }
+  },
+  "additionalProperties": true
+}

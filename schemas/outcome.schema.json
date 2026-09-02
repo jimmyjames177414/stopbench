@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/stopbench/schemas/outcome.schema.json",
+  "title": "CXS Outcome v0.1",
+  "description": "The scored result of a trial. Separated from Trial so a run can be re-scored without re-calling the model, which is what makes cached raw results reusable across scorers.",
+  "type": "object",
+  "required": ["trial_id", "scorer", "score", "passed"],
+  "properties": {
+    "trial_id": { "type": "string", "minLength": 1 },
+    "scorer": { "type": "string", "minLength": 1 },
+    "score": { "type": "number" },
+    "passed": { "type": "boolean" },
+    "detail": { "type": "object" }
+  },
+  "additionalProperties": true
+}

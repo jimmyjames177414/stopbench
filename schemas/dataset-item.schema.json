@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/stopbench/schemas/dataset-item.schema.json",
+  "title": "StopBench dataset item",
+  "description": "One benchmark item, with the prompt already split into ablatable parts. 'question' is the CXS removable:false unit - it is never modified by any intervention, on either side, so that the instruction-side and context-side arms stay comparable.",
+  "type": "object",
+  "required": ["id", "task", "instruction_id", "context", "question", "scorer", "expected"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z]+\\.[0-9]+$" },
+    "task": { "type": "string", "minLength": 1 },
+    "instruction_id": {
+      "description": "Key into the dataset's instructions.json. The shared frame carries material for every shipped intervention, so that the instruction-side arm is not vacuous.",
+      "type": "string",
+      "minLength": 1
+    },
+    "keyspec": {
+      "description": "Optional per-item instruction prefix, prepended to the shared frame.",
+      "type": "string"
+    },
+    "context": { "type": "string", "minLength": 1 },
+    "question": { "type": "string", "minLength": 1 },
+    "scorer": { "enum": ["exact_match", "json_schema_valid", "regex"] },
+    "expected": {
+      "description": "A string for exact_match and regex; a JSON Schema object for json_schema_valid.",
+      "type": ["string", "object"]
+    },
+    "labels": { "type": "object" }
+  },
+  "additionalProperties": false
+}

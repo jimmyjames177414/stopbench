@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmyjames177414/stopbench/schemas/trial.schema.json",
+  "title": "CXS Trial v0.1",
+  "description": "One execution. Raw, never aggregated in place. trials.jsonl is append-only and never rewritten, so an interrupted run keeps its raw data and any result can be re-scored without re-calling the model.",
+  "type": "object",
+  "required": [
+    "trial_id",
+    "experiment_id",
+    "intervention_id",
+    "item_id",
+    "repeat_index",
+    "model",
+    "prompt_sha256",
+    "response_text"
+  ],
+  "properties": {
+    "trial_id": { "type": "string", "minLength": 1 },
+    "experiment_id": { "type": "string", "minLength": 1 },
+    "intervention_id": { "type": "string", "minLength": 1 },
+    "item_id": { "type": "string", "minLength": 1 },
+    "repeat_index": { "type": "integer", "minimum": 0 },
+    "model": { "$ref": "model-descriptor.schema.json" },
+    "prompt_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "response_text": { "type": "string" },
+    "cached": { "type": "boolean" },
+    "latency_ms": { "type": "integer", "minimum": 0 },
+    "usage": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "side": {
+      "description": "StopBench extension: which half of the prompt this arm ablated. Null on the control arm.",
+      "type": ["string", "null"],
+      "enum": ["instruction", "context", "both", null]
+    },
+    "token_delta": {
+      "description": "StopBench extension: change in estimated tokens caused by the intervention. Length is a confound and must be reported beside every effect.",
+      "type": ["integer", "null"]
+    },
+    "error": { "type": ["string", "null"] },
+    "observed_at": { "type": "string" }
+  },
+  "additionalProperties": true
+}
