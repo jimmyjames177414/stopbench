@@ -1,0 +1,17 @@
+{
+  "created": "2026-09-02",
+  "files": {
+    "LICENSE": "817f1f9069e96781170b8e04b070a4f5c2bd636d3e0dbb25983dac14fd8696a6",
+    "PROVENANCE.md": "bb61926d8c410bddff0a8f85fea5bf9149cd12f8da0447bf3b2ec256f6a2e2d2",
+    "instructions.json": "0dbc90471ef4f075c35d1f136e9324f2d85d57a21f09f2c4df8073a2b009f7b8",
+    "items.jsonl": "ecc7182a80a80cf140139ca66e2826ea247dd9f00baf6518f9f537c63c7f4af3"
+  },
+  "licence": "CC0-1.0",
+  "n_items": 100,
+  "name": "instruct-format",
+  "scorer": "json_schema_valid",
+  "sha256": "c3c5b8ca1719c877f8e6dea4b5a43d18ca1f0ff55f233fbcc1f855efd25e98df",
+  "source": "Self-authored for StopBench; see PROVENANCE.md",
+  "task": "instruct-format",
+  "version": "v1"
+}

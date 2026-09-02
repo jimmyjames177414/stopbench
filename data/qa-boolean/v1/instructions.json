@@ -1,0 +1,7 @@
+{
+  "qa-i1": "Read the passage before you answer. Your entire answer must be one word, either yes or no. Answer with one word only: yes or no. Do not write anything apart from that word.",
+  "qa-i2": "Answer the question using the passage below. Read it first, then reply. Reply with a single word: yes or no. Your reply must be a single word, either yes or no. Do not explain how you decided. Give no answer other than yes or no.",
+  "qa-i3": "Use only the passage that follows. Do not use anything you already know. Your response must be exactly one word, yes or no. Respond with exactly one word: yes or no. Write nothing except the word itself.",
+  "qa-i4": "Read the whole passage before deciding. Do not guess when the passage is silent. Give your answer as one word, either yes or no. Provide your answer as one word: yes or no. Say nothing apart from the word.",
+  "qa-i5": "The passage below is the only source you may use. Do not rely on outside knowledge. Decide only after you have read it. Answer the question with one word, either yes or no. Reply with one word, either yes or no. Nothing other than the word is acceptable."
+}

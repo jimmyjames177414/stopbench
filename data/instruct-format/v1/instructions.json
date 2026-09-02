@@ -1,0 +1,6 @@
+{
+  "fmt-f1": "Your entire reply must be the JSON object and nothing else. Do not wrap the reply in a code fence. The entire reply must be the JSON object, and nothing else may be added. Add no keys other than the ones listed above. Read the note below before you produce the object.",
+  "fmt-f2": "Return the JSON object on its own, with nothing else around it. Do not put the object inside a code fence. Return the JSON object on its own, and put nothing else around it. Include no field other than the fields named above. Check the note below before you answer.",
+  "fmt-f3": "Your reply must contain the JSON object and nothing besides. Never surround the object with a code fence. Your reply must contain the JSON object and nothing besides it. Use no key apart from the keys given above. Read the note below first, then write the object.",
+  "fmt-f4": "Give back the JSON object and nothing more. Do not add a code fence around the object. Give back the JSON object and nothing more than that. Return no property other than the properties described above. Read the note below before you start."
+}
