@@ -1,9 +1,22 @@
-# StopBench
+<div align="center">
 
-**How much language does an LLM actually need?** StopBench deletes one linguistic category
-at a time from a prompt - every article, every negation marker, every pronoun - and
-measures what it costs, separately for the *instruction* half and the *context* half, with
-a control arm and a confidence interval on every number.
+<img src="https://raw.githubusercontent.com/jimmyjames177414/stopbench/main/docs/banner.jpg" alt="jimmyjames177414" width="100%">
+
+# stopbench
+
+**How much language does an LLM actually need? Delete one linguistic category at a time, and measure what it costs.**
+
+[![CI](https://github.com/jimmyjames177414/stopbench/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmyjames177414/stopbench/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/stopbench.svg)](https://pypi.org/project/stopbench/)
+[![Python versions](https://img.shields.io/pypi/pyversions/stopbench.svg)](https://pypi.org/project/stopbench/)
+[![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
+
+</div>
+
+StopBench deletes one linguistic category at a time from a prompt - every article, every
+negation marker, every pronoun - and measures what it costs, separately for the
+*instruction* half and the *context* half, with a control arm and a confidence interval on
+every number.
 
 ## Why it exists
 
@@ -19,7 +32,15 @@ own task, and get a per-category number with an interval. That is the gap StopBe
 
 ## Show me it working
 
-No API key, no network, no model. The demo replays a committed synthetic fixture:
+No API key, no network, no model. The demo replays a committed synthetic fixture: recorded
+responses from a deterministic toy provider, on a self-authored dataset. **Nothing in this
+section is a measurement of any language model, and none of it is a leaderboard.**
+
+<img src="https://raw.githubusercontent.com/jimmyjames177414/stopbench/main/docs/demo.png" alt="stopbench measuring category deletion on a synthetic dataset with recorded responses" width="100%">
+
+<sub><b>Recorded output from the offline demo.</b> Synthetic dataset, replayed responses,
+no model involved. See <a href="docs/demo.md">docs/demo.md</a> for the toy's full decision
+rule and what each number is a property of.</sub>
 
 ```bash
 uv tool install stopbench      # or: pipx install stopbench, pip install stopbench
@@ -295,3 +316,18 @@ the same document reproduces it.
 
 Code: [Apache-2.0](LICENSE). Datasets: [CC0-1.0](data/qa-boolean/v1/LICENSE), so you can
 lift items into a derivative benchmark without a licence conversation.
+
+---
+
+<div align="center">
+<img src="https://raw.githubusercontent.com/jimmyjames177414/stopbench/main/docs/avatar.png" width="80" alt="James Miller">
+
+**James Miller** · [@jimmyjames177414](https://github.com/jimmyjames177414)
+
+<sub>One of five projects measuring what context actually does to AI systems:<br>
+<a href="https://github.com/jimmyjames177414/stopless">stopless</a> ·
+<a href="https://github.com/jimmyjames177414/stopbench">stopbench</a> ·
+<a href="https://github.com/jimmyjames177414/mincontext">mincontext</a> ·
+<a href="https://github.com/jimmyjames177414/validwhile">validwhile</a> ·
+<a href="https://github.com/jimmyjames177414/errorbars">errorbars</a></sub>
+</div>
