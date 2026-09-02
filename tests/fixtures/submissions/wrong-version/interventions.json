@@ -1,0 +1,35 @@
+[
+  {
+    "id": "noop",
+    "kind": "noop",
+    "selector": {
+      "type": "none",
+      "value": null
+    },
+    "description": "Leave the prompt exactly as written. The control arm.",
+    "deterministic": true,
+    "implementation": "stopbench.interventions.noop:v1"
+  },
+  {
+    "id": "negation",
+    "kind": "remove",
+    "selector": {
+      "type": "lexical_class",
+      "value": "negation"
+    },
+    "description": "Delete negation markers (not, never, no, without, neither, nor) and rewrite negated contractions to their positive form, so that \"don't\" becomes \"do\" and \"cannot\" becomes \"can\".",
+    "deterministic": true,
+    "implementation": "stopbench.interventions.negation:v1"
+  },
+  {
+    "id": "negation",
+    "kind": "remove",
+    "selector": {
+      "type": "lexical_class",
+      "value": "negation"
+    },
+    "description": "Delete negation markers (not, never, no, without, neither, nor) and rewrite negated contractions to their positive form, so that \"don't\" becomes \"do\" and \"cannot\" becomes \"can\".",
+    "deterministic": true,
+    "implementation": "stopbench.interventions.negation:v1"
+  }
+]

@@ -1,0 +1,95 @@
+{
+  "cxs_version": "0.1",
+  "experiment_id": "01M1HZ87M3YHSNRPZS6Q79GYVW",
+  "tool": {
+    "name": "stopbench",
+    "version": "0.1.0"
+  },
+  "created_at": "2026-09-02T21:08:58Z",
+  "model": {
+    "provider": "mock",
+    "base_url": null,
+    "model": "mock",
+    "params": {
+      "temperature": 0.0,
+      "max_tokens": 64
+    },
+    "observed_at": "2026-09-02T21:08:58Z"
+  },
+  "dataset": {
+    "name": "qa-boolean/v1",
+    "sha256": "90e234ddbc2fac7253191489992eafe54452bf6dd3bff636161fb1de2f563005",
+    "n_items": 150,
+    "source": "Self-authored for StopBench; see PROVENANCE.md",
+    "licence": "CC0-1.0",
+    "created": "2026-09-02"
+  },
+  "scorer": "exact_match:v1",
+  "repeats": 2,
+  "n_items": 20,
+  "sides": [
+    "instruction",
+    "context"
+  ],
+  "mode": "delete",
+  "seed": 7,
+  "determinism": "stochastic",
+  "word_lists": {
+    "negation": "22d3c3c48df76d0272e2aa16b7ce416ac850243f3161be316d63163a9226c1df"
+  },
+  "control": {
+    "arm": "noop",
+    "mean": 0.725,
+    "n_items": 20
+  },
+  "arm_means": {
+    "negation@context": 0.55,
+    "negation@instruction": 0.7,
+    "noop": 0.725
+  },
+  "effects": [
+    {
+      "arm": "negation@context",
+      "intervention_id": "negation",
+      "side": "context",
+      "n_items": 20,
+      "repeats": 2,
+      "control_mean": 0.725,
+      "treatment_mean": 0.55,
+      "effect": -0.175,
+      "p_value": 0.29177082291770823,
+      "p_holm": 0.5835416458354165,
+      "mde": 0.37026640209144324,
+      "sd_diff": 0.5910516942393093,
+      "mean_token_delta": -0.55,
+      "bootstrap_resamples": 10000
+    },
+    {
+      "arm": "negation@instruction",
+      "intervention_id": "negation",
+      "side": "instruction",
+      "n_items": 20,
+      "repeats": 2,
+      "control_mean": 0.725,
+      "treatment_mean": 0.7,
+      "effect": -0.025,
+      "p_value": 1.0,
+      "p_holm": 1.0,
+      "mde": 0.12342213403048108,
+      "sd_diff": 0.1970172314131031,
+      "mean_token_delta": -3.4,
+      "bootstrap_resamples": 10000
+    }
+  ],
+  "totals": {
+    "model_calls": 120,
+    "errors": 0,
+    "prompt_tokens": 8386,
+    "completion_tokens": 120
+  },
+  "cache": {
+    "hits": 0,
+    "misses": 120
+  },
+  "notes": ""
+}
