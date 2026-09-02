@@ -1,0 +1,92 @@
+# How a StopBench number is computed
+
+Seven rules, taken from the CXS v0.1 spec that binds this project family, implemented in
+`src/stopbench/stats.py`, and tested in `tests/test_stats.py`. They exist because a
+deletion effect reported without them is not a finding, it is a vibe.
+
+Method reference, cited rather than claimed: Miller, *Adding Error Bars to Evals: A
+Statistical Approach to Language Model Evaluations*, [arXiv:2411.00640](https://arxiv.org/abs/2411.00640).
+
+## 1. There is always a control arm
+
+Every run includes a `noop` arm - the same items, the same repeats, the prompt untouched -
+whether or not you asked for it. The reported effect is always
+
+    effect = mean over items of (score with intervention - score without)
+
+`score(intervention)` on its own is never printed as an effect. `build_report` raises if
+the control arm is missing rather than falling back to something that looks similar.
+
+## 2. There is always an interval
+
+95% bootstrap percentile confidence interval, 10 000 resamples by default
+(`--bootstrap-resamples`). **Items are resampled, not trials**, because items are the
+independent unit: five repeats of the same item are five looks at one observation, not
+five observations.
+
+Intervals are printed to two decimal places in percentage points and are never rounded
+away. `-23.78 [-32.00, -15.78]`, not `-24%`.
+
+## 3. Everything is paired by item
+
+Control and treatment run on the same items, and the statistic is the per-item difference.
+Unpaired comparison wastes power and is not offered.
+
+## 4. N travels with every number
+
+`n_items` and `repeats` appear in every `Effect` object, in every rendered table's header,
+and in the sentence under every table. A number without its N is not submittable:
+`stopbench submit` rejects an effect missing `n_items`, `repeats`, `ci_low` or `ci_high`.
+
+## 5. The minimum detectable effect is reported
+
+    MDE = (z(0.975) + z(0.8)) * sd(paired differences) / sqrt(n)
+
+This is the smallest true effect the run had an 80% chance of detecting. It is the
+difference between "there is no effect here" and "we could not have seen one if there
+were". A null result whose magnitude is below the MDE means **underpowered**, not
+**absent**, and the README says so beside every null it prints.
+
+With 150 items the MDE on `qa-boolean` runs at roughly 3-12 percentage points depending on
+how variable the per-item differences are. That is not small. A one-point article effect of
+the kind LLM-Microscope reports is **below** what this dataset can resolve, which is a real
+limitation of shipping 250 items and is listed as one.
+
+## 6. Multiplicity is corrected, and both numbers are shown
+
+A run with six interventions on two sides tests twelve hypotheses. Raw p-values from a
+two-sided paired permutation (sign-flip) test appear as `p`; Holm-Bonferroni step-down
+adjusted values appear as `p (Holm)`. Both are labelled. Which one you should believe
+depends on whether you had a pre-registered hypothesis, and that is your call, not ours.
+
+The permutation test uses the standard Monte-Carlo correction `(k + 1) / (B + 1)`, so a
+p-value is never reported as exactly zero. We did not observe `p = 0`; we observed
+`p < 1/(B+1)`.
+
+## 7. Length is reported because it cannot be removed
+
+Deleting a category shortens the prompt. Every effect carries `mean_token_delta`, the
+average change in estimated tokens on the ablated side. A large effect that coincides with
+a large token delta may be about length rather than about meaning, and there is no honest
+way to separate them from a deletion experiment alone. We report the confound; we do not
+claim to control it.
+
+The token estimator is words-plus-punctuation, not a provider tokenizer. That is
+deliberate: it is stable across providers and versions, which is what makes a delta
+comparable between two runs. It is labelled as an approximation everywhere it appears.
+
+## Determinism is observed, not assumed
+
+`manifest.determinism` is `deterministic` only when the temperature was zero **and** every
+repeat of every item actually produced identical text **and** no call errored. Otherwise it
+is `stochastic`. The spec forbids claiming determinism without having observed it, so the
+check looks at the responses rather than at the request.
+
+## What none of this fixes
+
+- Self-reported submissions. We validate structure, not honesty.
+- 250 items. The MDE is what it is.
+- Two task families and English only.
+- Deterministic scorers, so format-and-fact tasks rather than open generation.
+- Five instruction frames on one dataset and four on the other, so instruction-side
+  variance is measured across items but over a small pool of distinct instruction texts.
