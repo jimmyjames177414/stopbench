@@ -1,0 +1,230 @@
+"""The statistics the CXS spec makes binding on every project in this family.
+
+Seven rules, and all seven are implemented here rather than left to the reader:
+
+1. **Always report a control arm.** Effect is ``score(intervention) - score(noop)``.
+2. **Always report an interval.** Bootstrap percentile CI, 10 000 resamples by default,
+   resampling *items*, because items are the independent unit and trials within an item
+   are not.
+3. **Paired by item.** Control and treatment run on the same items and we take the paired
+   difference. Unpaired comparison is not offered.
+4. **State N.** ``n_items`` and ``repeats`` travel with every number.
+5. **Report the MDE.** Without it, "no effect" and "underpowered" look identical.
+6. **Multiplicity.** Holm-adjusted p-values alongside the raw ones, both labelled.
+7. **Never round a CI away.**
+
+Method reference, cited rather than claimed: Miller, *Adding Error Bars to Evals*,
+arXiv:2411.00640.
+
+Pure standard library on purpose: no numpy, so ``pip install stopbench`` stays small and
+the arithmetic is auditable by reading it.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass
+
+#: Two-sided normal quantile at alpha = 0.05.
+Z_ALPHA_TWO_SIDED = 1.959963984540054
+#: Normal quantile for 80% power.
+Z_POWER_80 = 0.8416212335729143
+
+
+@dataclass(frozen=True)
+class Effect:
+    """One arm's effect versus the control, with everything needed to read it."""
+
+    arm: str
+    intervention_id: str
+    side: str | None
+    n_items: int
+    repeats: int
+    control_mean: float
+    treatment_mean: float
+    effect: float
+    ci_low: float
+    ci_high: float
+    p_value: float
+    p_holm: float
+    mde: float
+    sd_diff: float
+    mean_token_delta: float
+    bootstrap_resamples: int
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "arm": self.arm,
+            "intervention_id": self.intervention_id,
+            "side": self.side,
+            "n_items": self.n_items,
+            "repeats": self.repeats,
+            "control_mean": self.control_mean,
+            "treatment_mean": self.treatment_mean,
+            "effect": self.effect,
+            "ci_low": self.ci_low,
+            "ci_high": self.ci_high,
+            "p_value": self.p_value,
+            "p_holm": self.p_holm,
+            "mde": self.mde,
+            "sd_diff": self.sd_diff,
+            "mean_token_delta": self.mean_token_delta,
+            "bootstrap_resamples": self.bootstrap_resamples,
+        }
+
+
+def mean(values: list[float]) -> float:
+    return math.fsum(values) / len(values) if values else 0.0
+
+
+def stdev(values: list[float]) -> float:
+    """Sample standard deviation. Zero for fewer than two values."""
+    if len(values) < 2:
+        return 0.0
+    average = mean(values)
+    variance = math.fsum((value - average) ** 2 for value in values) / (len(values) - 1)
+    return math.sqrt(variance)
+
+
+def paired_differences(
+    control: dict[str, float], treatment: dict[str, float]
+) -> tuple[list[float], list[str]]:
+    """Per-item ``treatment - control``, over the items present in both arms.
+
+    Returns the differences and the item ids they belong to, in a stable order, so a
+    bootstrap resamples the same universe every time.
+    """
+    shared = sorted(set(control) & set(treatment))
+    return [treatment[item] - control[item] for item in shared], shared
+
+
+def bootstrap_ci(
+    differences: list[float],
+    *,
+    resamples: int = 10_000,
+    alpha: float = 0.05,
+    seed: int = 7,
+) -> tuple[float, float]:
+    """Percentile bootstrap CI for the mean paired difference, resampling items."""
+    n = len(differences)
+    if n == 0:
+        return (0.0, 0.0)
+    if n == 1:
+        return (differences[0], differences[0])
+    rng = random.Random(seed)
+    means: list[float] = []
+    for _ in range(resamples):
+        sample = rng.choices(differences, k=n)
+        means.append(math.fsum(sample) / n)
+    means.sort()
+    low_index = math.floor((alpha / 2) * resamples)
+    high_index = min(resamples - 1, math.ceil((1 - alpha / 2) * resamples) - 1)
+    return (means[low_index], means[high_index])
+
+
+def permutation_p_value(
+    differences: list[float],
+    *,
+    permutations: int = 10_000,
+    seed: int = 7,
+) -> float:
+    """Two-sided paired permutation (sign-flip) test on the mean difference.
+
+    The ``+1`` in numerator and denominator is the standard Monte-Carlo correction: it
+    keeps the p-value from ever being reported as exactly zero, which it is not.
+    """
+    n = len(differences)
+    if n == 0:
+        return 1.0
+    observed = abs(math.fsum(differences) / n)
+    if observed == 0.0:
+        return 1.0
+    rng = random.Random(seed)
+    at_least_as_extreme = 0
+    for _ in range(permutations):
+        total = math.fsum(value if rng.getrandbits(1) else -value for value in differences)
+        if abs(total / n) >= observed:
+            at_least_as_extreme += 1
+    return (at_least_as_extreme + 1) / (permutations + 1)
+
+
+def minimum_detectable_effect(
+    differences: list[float],
+    *,
+    alpha_z: float = Z_ALPHA_TWO_SIDED,
+    power_z: float = Z_POWER_80,
+) -> float:
+    """Smallest effect this run could have detected, at 80% power.
+
+    ``(z_alpha + z_power) * sd(diff) / sqrt(n)``. Report it beside every null result, or
+    a reader cannot tell "there is no effect" from "we could not have seen one".
+    """
+    n = len(differences)
+    if n < 2:
+        return float("inf")
+    return (alpha_z + power_z) * stdev(differences) / math.sqrt(n)
+
+
+def holm_adjust(p_values: list[float]) -> list[float]:
+    """Holm-Bonferroni step-down adjustment, preserving input order.
+
+    Adjusted values are made monotone and clipped at 1.0, which is what makes them
+    directly comparable to an unadjusted 0.05 threshold.
+    """
+    m = len(p_values)
+    if m == 0:
+        return []
+    order = sorted(range(m), key=lambda index: p_values[index])
+    adjusted = [0.0] * m
+    running = 0.0
+    for rank, index in enumerate(order):
+        candidate = (m - rank) * p_values[index]
+        running = max(running, candidate)
+        adjusted[index] = min(1.0, running)
+    return adjusted
+
+
+def estimate(
+    *,
+    arm: str,
+    intervention_id: str,
+    side: str | None,
+    control: dict[str, float],
+    treatment: dict[str, float],
+    repeats: int,
+    token_deltas: list[int],
+    resamples: int = 10_000,
+    seed: int = 7,
+) -> Effect:
+    """Full paired estimate for one arm. ``p_holm`` is filled in later by :func:`apply_holm`."""
+    differences, items = paired_differences(control, treatment)
+    ci_low, ci_high = bootstrap_ci(differences, resamples=resamples, seed=seed)
+    p_value = permutation_p_value(differences, permutations=resamples, seed=seed + 1)
+    return Effect(
+        arm=arm,
+        intervention_id=intervention_id,
+        side=side,
+        n_items=len(items),
+        repeats=repeats,
+        control_mean=mean([control[item] for item in items]),
+        treatment_mean=mean([treatment[item] for item in items]),
+        effect=mean(differences),
+        ci_low=ci_low,
+        ci_high=ci_high,
+        p_value=p_value,
+        p_holm=p_value,
+        mde=minimum_detectable_effect(differences),
+        sd_diff=stdev(differences),
+        mean_token_delta=mean([float(delta) for delta in token_deltas]),
+        bootstrap_resamples=resamples,
+    )
+
+
+def apply_holm(effects: list[Effect]) -> list[Effect]:
+    """Return the same effects with ``p_holm`` filled in across the whole family."""
+    adjusted = holm_adjust([effect.p_value for effect in effects])
+    return [
+        Effect(**{**effect.__dict__, "p_holm": value})
+        for effect, value in zip(effects, adjusted, strict=True)
+    ]
