@@ -30,7 +30,7 @@ from referencing import Registry, Resource
 
 from stopbench import __version__
 from stopbench.interventions import available as available_interventions
-from stopbench.types import CXS_VERSION
+from stopbench.types import CXS_VERSION, SUPPORTED_CXS_VERSIONS
 
 REQUIRED_MANIFEST_FIELDS = (
     "cxs_version",
@@ -121,12 +121,13 @@ def validate(directory: str | Path) -> ValidationResult:
     result.manifest = manifest
 
     version = str(manifest.get("cxs_version", ""))
-    if version != CXS_VERSION:
+    if version not in SUPPORTED_CXS_VERSIONS:
         result.problems.append(
             Problem(
                 "schema-version",
                 f"manifest declares cxs_version {version!r}; this build of stopbench "
-                f"{__version__} reads {CXS_VERSION!r} only",
+                f"{__version__} reads {', '.join(map(repr, SUPPORTED_CXS_VERSIONS))} "
+                f"(it writes {CXS_VERSION!r})",
             )
         )
         return result

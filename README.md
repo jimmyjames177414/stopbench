@@ -237,9 +237,18 @@ interpretable. [`docs/statistics.md`](docs/statistics.md) has the formulas.
 no interval, an unreadable schema version, an unknown intervention id, no control arm, or
 an error rate above 5%.
 
-**CXS v0.1 conformance** - results are written in the shared interchange format,
+**CXS v0.1.1 conformance** - results are written in the shared interchange format,
 `schemas/` is vendored rather than installed, and `tests/test_cxs_conformance.py` asserts a
-real run validates against it.
+real run validates against it. Submissions declaring either `0.1` or `0.1.1` are accepted;
+the amendment is additive.
+
+**A trial that never resolved is not a failure.** When a provider call errors, the scorer
+never ran, so the outcome carries `verdict: "error"`, **omits `passed`**, and is excluded
+from every denominator rather than scored zero. Counting it as a failure would compute a
+rate over a denominator silently containing trials nobody resolved - the exact error this
+benchmark exists to expose elsewhere. The excluded count travels beside every number it
+affected. This changed what the numbers mean between `0.1` and `0.1.1`;
+[`docs/statistics.md`](docs/statistics.md) § 0 has the before/after and the migration note.
 
 ## Not built yet
 

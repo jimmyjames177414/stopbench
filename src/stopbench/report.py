@@ -17,7 +17,7 @@ from typing import Any
 
 from stopbench import stats
 from stopbench.interventions import NOOP_ID
-from stopbench.types import ModelDescriptor, Outcome, RunManifest, Trial
+from stopbench.types import ModelDescriptor, Outcome, OutcomeVerdict, RunManifest, Trial
 
 
 def build_report(
@@ -30,13 +30,23 @@ def build_report(
     seed: int = 7,
 ) -> dict[str, Any]:
     """Aggregate raw trials into per-arm effects against the control."""
-    score_by_trial = {outcome.trial_id: outcome.score for outcome in outcomes}
+    # Only RESOLVED outcomes may enter a rate. A provider error carries verdict "error"
+    # and no `passed`; scoring it zero would put a trial nobody resolved into the failure
+    # rate, which is the exact error this benchmark exists to expose elsewhere.
+    score_by_trial = {outcome.trial_id: outcome.score for outcome in outcomes if outcome.resolved}
+    unresolved_trials = {outcome.trial_id for outcome in outcomes if not outcome.resolved}
 
-    # arm -> item -> [score per repeat]
+    # arm -> item -> [score per resolved repeat]
     grouped: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    excluded: dict[str, int] = defaultdict(int)
+    resolved: dict[str, int] = defaultdict(int)
     for trial in trials:
+        if trial.trial_id in unresolved_trials:
+            excluded[trial.intervention_id] += 1
+            continue
         if trial.trial_id not in score_by_trial:
             continue
+        resolved[trial.intervention_id] += 1
         grouped[trial.intervention_id][trial.item_id].append(score_by_trial[trial.trial_id])
 
     arm_item_means: dict[str, dict[str, float]] = {
@@ -78,6 +88,8 @@ def build_report(
                 seed=seed,
                 replication_target=target,
                 replication_target_source=target_source,
+                n_trials_resolved=resolved.get(arm, 0),
+                n_trials_excluded=excluded.get(arm, 0),
             )
         )
     effects = stats.apply_holm(effects)
@@ -101,6 +113,20 @@ def build_report(
             "arm": NOOP_ID,
             "mean": stats.mean(list(control.values())),
             "n_items": len(control),
+            "n_trials_resolved": resolved.get(NOOP_ID, 0),
+            "n_trials_excluded": excluded.get(NOOP_ID, 0),
+        },
+        # The denominator, spelled out. Any rate in this file is over resolved_trials;
+        # excluded_trials never entered one.
+        "resolution": {
+            "resolved_trials": sum(resolved.values()),
+            "excluded_trials": sum(excluded.values()),
+            "excluded_by_arm": {arm: count for arm, count in sorted(excluded.items()) if count},
+            "note": (
+                "Rates in this report are computed over resolved trials only. Trials whose "
+                "CXS verdict was 'error' or 'inconclusive' never resolved and are excluded "
+                "from every denominator rather than scored zero."
+            ),
         },
         "arm_means": {
             arm: stats.mean(list(item_means.values()))
@@ -203,11 +229,26 @@ def _trial_from_dict(record: dict[str, Any]) -> Trial:
 
 
 def _outcome_from_dict(record: dict[str, Any]) -> Outcome:
+    """Read an outcome, tolerating pre-0.1.1 records that carry only ``passed``."""
+    passed = record.get("passed")
+    raw_verdict = record.get("verdict")
+    if raw_verdict is None:
+        # A 0.1 record. It has no way to express an unresolved trial, so `passed` is the
+        # whole story and we take it at face value rather than guessing.
+        verdict: OutcomeVerdict = "true" if bool(passed) else "false"
+    elif raw_verdict in ("true", "false", "inconclusive", "error"):
+        verdict = raw_verdict
+    else:
+        raise ValueError(
+            f"outcome {record.get('trial_id')!r} has verdict {raw_verdict!r}, which is not "
+            "one of true / false / inconclusive / error"
+        )
     return Outcome(
         trial_id=str(record["trial_id"]),
         scorer=str(record.get("scorer", "")),
         score=float(record.get("score", 0.0)),
-        passed=bool(record.get("passed", False)),
+        verdict=verdict,
+        passed=None if passed is None else bool(passed),
         detail=dict(record.get("detail", {})),
     )
 
@@ -308,16 +349,38 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"- **ERRORS: {errors} of {calls} calls failed.** Every failed call scores "
             "zero, so the numbers below are not a measurement of this model."
         )
-    lines.append(f"- **Control (noop) accuracy**: {report['control']['mean'] * 100:.2f}%")
+    resolution = report.get("resolution", {})
+    dropped = int(resolution.get("excluded_trials", 0))
+    control_note = ""
+    if dropped:
+        control_note = (
+            f" over {int(report['control'].get('n_trials_resolved', 0)):,} resolved trials"
+            f" ({int(report['control'].get('n_trials_excluded', 0)):,} excluded)"
+        )
+    lines.append(
+        f"- **Control (noop) accuracy**: {report['control']['mean'] * 100:.2f}%{control_note}"
+    )
+    if dropped:
+        lines.append(
+            f"- **{dropped:,} trials did not resolve and are excluded from every "
+            f"denominator below.** They are not scored zero: a trial nobody resolved is "
+            f"not a failure. {int(resolution.get('resolved_trials', 0)):,} trials remain."
+        )
     lines.append("")
     lines.append("## Effects versus the control arm")
     lines.append("")
+    # The excluded column only appears when something was actually excluded, so a clean
+    # run is not cluttered with a permanently-zero column - but when trials did drop out,
+    # the count sits in the row beside the number it changed, not in a footnote.
+    excluded_header = " Excluded |" if dropped else ""
+    excluded_rule = "---|" if dropped else ""
     lines.append(
-        "| Intervention | Side | Accuracy | Effect (pp) | 95% CI (pp) | Verdict | p | p (Holm) | MDE (pp) | Mean token delta |"
+        "| Intervention | Side | Accuracy | Effect (pp) | 95% CI (pp) | Verdict | p | "
+        f"p (Holm) | MDE (pp) | Mean token delta |{excluded_header}"
     )
-    lines.append("|---|---|---|---|---|---|---|---|---|---|")
+    lines.append(f"|---|---|---|---|---|---|---|---|---|---|{excluded_rule}")
     for effect in report.get("effects", []):
-        lines.append(
+        row = (
             "| `{intervention}` | {side} | {acc:.2f}% | {eff} | [{low}, {high}] | {verdict} | "
             "{p:.4f} | {holm:.4f} | {mde} | {delta:+.1f} |".format(
                 intervention=effect["intervention_id"],
@@ -333,6 +396,9 @@ def render_markdown(report: dict[str, Any]) -> str:
                 delta=effect["mean_token_delta"],
             )
         )
+        if dropped:
+            row += f" {int(effect.get('n_trials_excluded', 0)):,} |"
+        lines.append(row)
     lines.append("")
     lines.append(
         f"Effect is the paired per-item difference against the `noop` control over "

@@ -52,6 +52,55 @@ how variable the per-item differences are. That is not small. A one-point articl
 the kind LLM-Microscope reports is **below** what this dataset can resolve, which is a real
 limitation of shipping 250 items and is listed as one.
 
+## 0. What counts as a trial at all
+
+Before any of the rules below apply, there is a prior question: did the trial resolve?
+
+A provider error means the scorer never ran. There is no truthful pass/fail to record, and
+scoring it zero puts a trial nobody resolved into the failure rate - a number computed over
+a denominator that silently contains unresolved trials. That is precisely the error this
+benchmark exists to expose in other people's evaluations, so shipping it here would be
+self-refuting.
+
+Since **CXS 0.1.1**, an unresolved trial is recorded as:
+
+```json
+{"trial_id": "...", "scorer": "exact_match:v1", "score": 0.0, "verdict": "error",
+ "detail": {"reason": "provider error", "error": "..."}}
+```
+
+`verdict` is the field a reader must branch on. **`passed` is omitted entirely** - not set
+to `false` - so a reader that understands only `passed` skips the record instead of
+misreading it. `score` stays because the vendored schema requires it; it is a placeholder
+on an unresolved record and StopBench's own aggregation never reads it.
+
+Excluded trials are **removed from every denominator**, and the count travels beside the
+numbers it changed: on the control line, in a dedicated table column, and in
+`report.json` under `resolution` (`resolved_trials`, `excluded_trials`,
+`excluded_by_arm`) plus `n_trials_resolved` / `n_trials_excluded` on every effect. There is
+no way to reconstruct a rate from this file that quietly includes them.
+
+### This changed what the numbers mean, between 0.1 and 0.1.1
+
+Stated plainly, because it is a break in comparability rather than a cosmetic edit:
+
+| | StopBench writing CXS 0.1 | StopBench writing CXS 0.1.1 |
+|---|---|---|
+| A provider error | `score: 0.0, passed: false` | `score: 0.0, verdict: "error"`, no `passed` |
+| Counted as | a **failure** | **not counted at all** |
+| Accuracy denominator | every trial attempted | trials that **resolved** |
+
+**A run with errors will report a higher accuracy under 0.1.1 than the same raw data did
+under 0.1**, because the failures it used to invent have been removed. The 0.1.1 number is
+the correct one; the 0.1 number was a pass rate over a denominator containing trials that
+never happened. On a run with no errors the two are identical.
+
+Anything already submitted under 0.1 is still valid and still validates - the amendment is
+additive and `stopbench submit` accepts both versions - but **do not compare an accuracy
+from a 0.1 run that had errors against a 0.1.1 run.** Re-run
+`stopbench report <dir> --write` over the raw trials to restate an old run on the new
+basis; the raw records are append-only and were never lost.
+
 ## 5a. A flat result is labelled, not left to the reader
 
 Reporting the MDE and hoping someone divides is not enough, so every arm carries a

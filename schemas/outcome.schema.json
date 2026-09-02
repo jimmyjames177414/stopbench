@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jimmyjames177414/stopbench/schemas/outcome.schema.json",
-  "title": "CXS Outcome v0.1",
-  "description": "The scored result of a trial. Separated from Trial so a run can be re-scored without re-calling the model, which is what makes cached raw results reusable across scorers.",
+  "title": "CXS Outcome v0.1.1",
+  "description": "The scored result of a trial. Separated from Trial so a run can be re-scored without re-calling the model, which is what makes cached raw results reusable across scorers. 0.1.1: `passed` is a boolean and cannot carry a third outcome, so a producer that can emit 'inconclusive' or 'error' must emit `verdict` and must omit `passed` for those two values. `score` remains required by this schema even on an unresolved record; it is a placeholder there, and `verdict` is what a reader must branch on.",
   "type": "object",
   "required": [
     "trial_id",

@@ -67,6 +67,11 @@ class Effect:
     sd_diff: float
     mean_token_delta: float
     bootstrap_resamples: int
+    #: Trials that actually resolved and therefore entered this number, and trials
+    #: dropped because they never resolved. Both travel with the effect so nobody can
+    #: reconstruct a rate that quietly includes the second.
+    n_trials_resolved: int = 0
+    n_trials_excluded: int = 0
     power_verdict: PowerVerdict = "null"
     #: The externally published effect this arm exists to reproduce, in score units
     #: (0.01 == 1 accuracy point). ``None`` for arms with no published target, whose
@@ -95,6 +100,8 @@ class Effect:
             "sd_diff": self.sd_diff,
             "mean_token_delta": self.mean_token_delta,
             "bootstrap_resamples": self.bootstrap_resamples,
+            "n_trials_resolved": self.n_trials_resolved,
+            "n_trials_excluded": self.n_trials_excluded,
             "power_verdict": self.power_verdict,
             "replication_target": self.replication_target,
             "replication_target_source": self.replication_target_source,
@@ -257,6 +264,8 @@ def estimate(
     seed: int = 7,
     replication_target: float | None = None,
     replication_target_source: str | None = None,
+    n_trials_resolved: int = 0,
+    n_trials_excluded: int = 0,
 ) -> Effect:
     """Full paired estimate for one arm. ``p_holm`` is filled in later by :func:`apply_holm`."""
     differences, items = paired_differences(control, treatment)
@@ -281,6 +290,8 @@ def estimate(
         sd_diff=sd_diff,
         mean_token_delta=mean([float(delta) for delta in token_deltas]),
         bootstrap_resamples=resamples,
+        n_trials_resolved=n_trials_resolved,
+        n_trials_excluded=n_trials_excluded,
         power_verdict=classify(ci_low=ci_low, ci_high=ci_high, mde=mde, target=replication_target),
         replication_target=replication_target,
         replication_target_source=replication_target_source,

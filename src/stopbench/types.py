@@ -16,14 +16,30 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Literal
 
-#: The interchange version this build reads and writes.
-CXS_VERSION = "0.1"
+#: The interchange version this build writes.
+#:
+#: 0.1.1 adds the three-valued ``Outcome.verdict``. StopBench emits it because it can
+#: produce ``error`` outcomes, and a producer that can must. The amendment is additive,
+#: so 0.1 files remain readable and ``submit`` accepts both.
+CXS_VERSION = "0.1.1"
+#: Versions this build will read. Rejecting 0.1 would defeat the point of an additive
+#: amendment: results submitted before it must not stop validating.
+SUPPORTED_CXS_VERSIONS = ("0.1", "0.1.1")
 
 #: Which half of the prompt an intervention was applied to. The user's actual question is
 #: never modified, on either side, so that the two sides stay comparable.
 Side = Literal["instruction", "context", "both"]
 
 Determinism = Literal["deterministic", "stochastic"]
+
+#: CXS 0.1.1 ``Outcome.verdict``. ``passed`` is a boolean and cannot carry a third
+#: outcome, so a trial that never resolved - a provider error - has no truthful value
+#: to put there. Folding it into ``passed: false`` would put an unresolved trial into
+#: the failure rate, which is precisely the error this benchmark exists to expose in
+#: other people's evaluations.
+OutcomeVerdict = Literal["true", "false", "inconclusive", "error"]
+#: Verdicts that did not resolve. Never counted into any rate, by anything.
+UNRESOLVED_VERDICTS = frozenset({"inconclusive", "error"})
 
 _CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
@@ -113,22 +129,39 @@ class Outcome:
 
     Kept separate from :class:`Trial` so a run can be re-scored without re-calling the
     model, which is what makes cached raw results reusable across scorers.
+
+    ``passed`` is **optional and omitted** when ``verdict`` is ``error`` or
+    ``inconclusive``, per CXS 0.1.1. A reader that understands only ``passed`` then skips
+    the record instead of silently misreading an unresolved trial as a failure, which is
+    the desired failure mode.
     """
 
     trial_id: str
     scorer: str
     score: float
-    passed: bool
-    detail: dict[str, Any]
+    verdict: OutcomeVerdict
+    passed: bool | None = None
+    detail: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def resolved(self) -> bool:
+        """Did this trial produce an answer at all? Only these enter a rate."""
+        return self.verdict not in UNRESOLVED_VERDICTS
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        record: dict[str, Any] = {
             "trial_id": self.trial_id,
             "scorer": self.scorer,
+            # Required by the vendored schema even for an unresolved trial. It is a
+            # placeholder, not a measurement: `verdict` is what a reader must branch on,
+            # and StopBench's own aggregation ignores the score of any unresolved record.
             "score": self.score,
-            "passed": self.passed,
+            "verdict": self.verdict,
             "detail": dict(self.detail),
         }
+        if self.passed is not None:
+            record["passed"] = self.passed
+        return record
 
 
 @dataclass

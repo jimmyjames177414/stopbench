@@ -43,12 +43,35 @@ Two things in this project are versioned separately from the package and matter 
   leaving a small flat number to be misread as agreement with the literature.
 - `report.md` gains a `Verdict` column and a per-arm replication note.
 
-### Note on CXS
+### Changed - CXS 0.1.1, and it changed what the numbers mean
 
-CXS 0.1.1 adds an optional `Outcome.verdict` enum (`true` / `false` / `inconclusive` /
-`error`). StopBench's field above is deliberately named `power_verdict` to avoid the
-collision: it is a statement about statistical power, not about whether a trial passed.
-StopBench has **not** yet adopted `Outcome.verdict`; see the note in `schemas/README.md`.
+**A provider error is no longer counted as a failure.** This is a break in comparability,
+not a cosmetic edit, and `docs/statistics.md` § 0 carries the before/after table.
+
+- Runs are written as `cxs_version: "0.1.1"`. `stopbench submit` accepts **both** `0.1` and
+  `0.1.1`, because the amendment is additive and results submitted before it must not stop
+  validating.
+- An errored trial's outcome now carries `verdict: "error"` and **omits `passed`** rather
+  than setting `passed: false`. A reader that understands only `passed` skips the record
+  instead of misreading an unresolved trial as a failure.
+- **Unresolved trials are excluded from every denominator** instead of being scored zero.
+  Previously they were folded into the failure rate - a number computed over a denominator
+  silently containing trials nobody resolved, which is the exact error this benchmark
+  exists to expose in other people's evaluations.
+- `report.json` gains `resolution` (`resolved_trials`, `excluded_trials`,
+  `excluded_by_arm`) and every effect gains `n_trials_resolved` / `n_trials_excluded`, so a
+  rate that quietly includes them cannot be reconstructed from the file. `report.md` shows
+  the count on the control line and in a per-arm column, which appear only when something
+  was actually excluded.
+
+**Migration:** a run *with errors* will report a higher accuracy under 0.1.1 than the same
+raw data did under 0.1. The new number is the correct one. `trials.jsonl` is append-only
+and nothing was lost, so `stopbench report <dir> --write` restates an old run on the new
+basis. Runs with no errors are unaffected.
+
+StopBench's own `power_verdict` field is deliberately named to avoid colliding with
+`Outcome.verdict`: one is a statement about statistical power, the other about whether a
+trial resolved.
 
 ## [0.1.0] - 2026-09-02
 

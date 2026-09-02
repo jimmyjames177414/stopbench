@@ -245,14 +245,27 @@ def run(
                     trials.append(trial)
                     trials_file.write(json.dumps(trial.to_dict(), ensure_ascii=False) + "\n")
 
-                    marked = scorer.score(trial.response_text, item)
-                    outcome = Outcome(
-                        trial_id=trial.trial_id,
-                        scorer=scorer.id,
-                        score=marked.score,
-                        passed=marked.passed,
-                        detail=marked.detail if error is None else {"reason": "provider error"},
-                    )
+                    if error is None:
+                        marked = scorer.score(trial.response_text, item)
+                        outcome = Outcome(
+                            trial_id=trial.trial_id,
+                            scorer=scorer.id,
+                            score=marked.score,
+                            verdict="true" if marked.passed else "false",
+                            passed=marked.passed,
+                            detail=marked.detail,
+                        )
+                    else:
+                        # The scorer never ran. CXS 0.1.1: emit verdict="error" and OMIT
+                        # `passed`, so this cannot be counted as a failure by anything.
+                        outcome = Outcome(
+                            trial_id=trial.trial_id,
+                            scorer=scorer.id,
+                            score=0.0,
+                            verdict="error",
+                            passed=None,
+                            detail={"reason": "provider error", "error": error},
+                        )
                     outcomes.append(outcome)
                     outcomes_file.write(json.dumps(outcome.to_dict(), ensure_ascii=False) + "\n")
 
