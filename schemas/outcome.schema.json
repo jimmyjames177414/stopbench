@@ -4,13 +4,51 @@
   "title": "CXS Outcome v0.1",
   "description": "The scored result of a trial. Separated from Trial so a run can be re-scored without re-calling the model, which is what makes cached raw results reusable across scorers.",
   "type": "object",
-  "required": ["trial_id", "scorer", "score", "passed"],
+  "required": [
+    "trial_id",
+    "scorer",
+    "score"
+  ],
   "properties": {
-    "trial_id": { "type": "string", "minLength": 1 },
-    "scorer": { "type": "string", "minLength": 1 },
-    "score": { "type": "number" },
-    "passed": { "type": "boolean" },
-    "detail": { "type": "object" }
+    "trial_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scorer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "score": {
+      "type": "number"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "detail": {
+      "type": "object"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "true",
+        "false",
+        "inconclusive",
+        "error"
+      ],
+      "description": "CXS 0.1.1: three-valued outcome. Producers emitting 'inconclusive' or 'error' MUST omit 'passed'."
+    }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "anyOf": [
+    {
+      "required": [
+        "passed"
+      ]
+    },
+    {
+      "required": [
+        "verdict"
+      ]
+    }
+  ]
 }
