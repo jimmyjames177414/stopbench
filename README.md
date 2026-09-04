@@ -7,28 +7,19 @@
 **How much language does an LLM actually need? Delete one linguistic category at a time, and measure what it costs.**
 
 [![CI](https://github.com/jimmyjames177414/stopbench/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmyjames177414/stopbench/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/stopbench.svg)](https://pypi.org/project/stopbench/)
-[![Python versions](https://img.shields.io/pypi/pyversions/stopbench.svg)](https://pypi.org/project/stopbench/)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 [![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
 
 </div>
 
-StopBench deletes one linguistic category at a time from a prompt - every article, every
-negation marker, every pronoun - and measures what it costs, separately for the
-*instruction* half and the *context* half, with a control arm and a confidence interval on
-every number.
-
-## Why it exists
-
-Classical NLP stopword lists delete `not`, `no`, `nor`, `without`, `unless` and `except`.
-Those are the words that decide whether *delete every file except the manifest* means what
-you hoped. Prompt-compression tools, RAG preprocessors and hand-tuned system prompts all
-throw function words away, and almost nobody measures which ones were load-bearing.
-
-Research has asked pieces of this question and published the answers as figures in PDFs.
-There is no maintained, contributable benchmark you can point at your own model, on your
-own task, and get a per-category number with an interval. That is the gap StopBench fills:
-**infrastructure and breadth, not a new idea.** See [prior art](#prior-art-and-what-is-actually-new).
+When a run cannot resolve the effect it is testing for, StopBench prints **`UNDERPOWERED`**
+rather than a null. Right now that includes its own replication control: the `articles` arm
+exists to reproduce LLM-Microscope's published effect of roughly one accuracy point on MMLU at
+8B scale ([arXiv:2502.15007](https://arxiv.org/abs/2502.15007)), and 250 items resolve roughly
+3 to 12 points. **So StopBench v0.1 is unvalidated against any known external effect** — and
+rather than bury that, every run flags the arm and computes what it would take (3,600 to 4,000
+items on the shipped fixture, against the 150 it ships). A benchmark that will not tell you when
+it cannot see is worse than one that has not run.
 
 ## Show me it working
 
@@ -36,21 +27,20 @@ No API key, no network, no model. The demo replays a committed synthetic fixture
 responses from a deterministic toy provider, on a self-authored dataset. **Nothing in this
 section is a measurement of any language model, and none of it is a leaderboard.**
 
+```bash
+git clone https://github.com/jimmyjames177414/stopbench && cd stopbench
+
+uv run stopbench run --dataset qa-boolean --interventions all \
+    --sides instruction,context --repeats 3 \
+    --provider cassette --cassette examples/cassettes/qa-boolean.jsonl \
+    --model mock --no-cache --quiet --out results/_scratch/qa
+```
+
 <img src="https://raw.githubusercontent.com/jimmyjames177414/stopbench/main/docs/demo.png" alt="stopbench measuring category deletion on a synthetic dataset with recorded responses" width="100%">
 
 <sub><b>Recorded output from the offline demo.</b> Synthetic dataset, replayed responses,
 no model involved. See <a href="docs/demo.md">docs/demo.md</a> for the toy's full decision
 rule and what each number is a property of.</sub>
-
-```bash
-uv tool install stopbench      # or: pipx install stopbench, pip install stopbench
-git clone https://github.com/jimmyjames177414/stopbench && cd stopbench
-
-stopbench run --dataset qa-boolean --interventions all \
-    --sides instruction,context --repeats 3 \
-    --provider cassette --cassette examples/cassettes/qa-boolean.jsonl \
-    --model mock --no-cache --quiet --out results/_scratch/qa
-```
 
 > [!IMPORTANT]
 > **The two tables below are not a language-model result.** They are the output of a
@@ -128,6 +118,33 @@ the instruction-vs-context comparison working end to end. `docs/demo.md` explain
 mechanism behind every cell, including why `semantic-redundancy@context` is exactly zero
 with a zero-width interval.
 
+## Why it exists
+
+Classical NLP stopword lists delete `not`, `no`, `nor`, `without`, `unless` and `except`.
+Those are the words that decide whether *delete every file except the manifest* means what
+you hoped. Prompt-compression tools, RAG preprocessors and hand-tuned system prompts all
+throw function words away, and almost nobody measures which ones were load-bearing.
+
+Research has asked pieces of this question and published the answers as figures in PDFs.
+There is no maintained, contributable benchmark you can point at your own model, on your
+own task, and get a per-category number with an interval. That is the gap StopBench fills:
+**infrastructure and breadth, not a new idea.** See [prior art](#prior-art-and-what-is-actually-new).
+
+## Install
+
+Nothing here is published to a package index. Run it straight from the repository:
+
+```bash
+uvx --from git+https://github.com/jimmyjames177414/stopbench stopbench list
+```
+
+Python 3.10+. The datasets and schemas are bundled into the build, so a `uvx --from git+…` run
+needs no clone; the offline demo above does, because it reads a cassette from `examples/`.
+
+**Everywhere below, `stopbench …` means either of two things that work:** the
+`uvx --from git+https://github.com/jimmyjames177414/stopbench stopbench …` form above, or
+`uv run stopbench …` inside a clone.
+
 ## Run it against a real model
 
 Any OpenAI-compatible endpoint: Ollama, vLLM, LM Studio, llama.cpp, OpenRouter, Together,
@@ -195,7 +212,7 @@ stopbench submit results/<experiment-id>/ --out results/
 > external effect.** It has a calibration arm and that arm cannot calibrate anything at
 > this N.
 >
-> Every run computes what it would take. On the offline demo below that is roughly
+> Every run computes what it would take. On the offline demo above that is roughly
 > **3,600 items** on the context side and **4,000** on the instruction side, against the
 > 150 shipped - and since required N scales with the *square* of the ratio, adding a few
 > hundred does not move it. Growing the dataset is
@@ -334,13 +351,9 @@ Full sourcing, including the claims this project may not make, is in
   `while` is temporal and a conjunction. Runs reporting several arms should be read with
   that in mind.
 
-## Install and develop
+## Develop
 
 ```bash
-uv tool install stopbench          # or pipx install stopbench / pip install stopbench
-uvx stopbench list                 # no clone needed
-
-# development
 git clone https://github.com/jimmyjames177414/stopbench && cd stopbench
 uv venv && uv pip install -e ".[dev]"
 uv run pytest -m "not live"        # entire suite, offline, no keys
@@ -348,7 +361,7 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy --strict src/
 ```
 
-Python 3.10+. CI runs 3.10 through 3.13 on Linux, plus macOS and Windows on 3.12, with **no
+CI runs Python 3.10 through 3.13 on Linux, plus macOS and Windows on 3.12, with **no
 secrets configured at all**.
 
 ## Contributing
@@ -364,6 +377,15 @@ Three useful things, in order of how much the project needs them:
 [`CONTRIBUTING.md`](CONTRIBUTING.md) has the details, including the four rules every
 intervention obeys and the house rule that no number appears anywhere unless a command in
 the same document reproduces it.
+
+## Read next
+
+- [`NOVELTY.md`](NOVELTY.md) - what is and is not new here, sourced, including the claims
+  this project may not make.
+- [`docs/demo.md`](docs/demo.md) - the toy provider's decision rule, cell by cell.
+- [`docs/interventions.md`](docs/interventions.md) - every deletion rule in plain English.
+- [`docs/statistics.md`](docs/statistics.md) - bootstrap, Holm, MDE, and the `error` verdict.
+- [`docs/open-issues/`](docs/open-issues/) - eleven pre-written, fully specified issues.
 
 ## Licence
 
