@@ -303,7 +303,7 @@ def _replication_notes(report: dict[str, Any]) -> list[str]:
         mde = effect["mde"]
         resolvable = mde is not None and float(mde) <= float(target)
         mde_text = (
-            "every item of this run gave the same difference, so it cannot say what it could "
+            "every item of this run gave the same difference. That leaves open what it could "
             "have detected (MDE n/a), so"
             if mde is None
             else f"this run's MDE is {float(mde) * 100:.2f} pp. The target is below what this "

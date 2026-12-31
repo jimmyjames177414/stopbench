@@ -321,6 +321,7 @@ def test_a_run_without_spread_does_not_claim_a_resolvable_target(
     assert "**UNDERPOWERED** | 1.0000 | 1.0000 | n/a |" in rendered
     assert "the target is resolvable" not in rendered
     assert "**MDE `n/a`**" in rendered
+    assert "same difference. That leaves open" in rendered
     assert "Infinity" not in (result.directory / "report.json").read_text(encoding="utf-8")
 
 
