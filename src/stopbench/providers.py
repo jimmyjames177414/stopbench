@@ -434,7 +434,7 @@ class CassetteProvider:
             text = self._entries[key]
         except KeyError:
             raise ProviderError(
-                f"cassette miss for {key[:12]}... in {self.path}. A cassette never "
+                f"cassette miss for {key[:12]}... in {self.path.name}. A cassette never "
                 "generates: re-record it with `python examples/record_cassette.py`."
             ) from None
         return CompletionResponse(text=text, usage={}, latency_ms=0, cached=True)

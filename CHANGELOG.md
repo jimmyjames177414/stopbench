@@ -64,6 +64,8 @@ Two things in this project are versioned separately from the package and matter 
   re-recorded. A real-model run from before this has one damaged prompt in
   `articles@context`.
 
+- The message of a cassette miss, which is written into `trials.jsonl`, names the file and no
+  longer the folder it lies in.
 - The warnings about failed calls said they "score zero". Since CXS 0.1.1 they are left out
   of every number, and the warnings now say so.
 - The commands for a real model state their cost, up to 9,750 calls, and `results/README.md` and
