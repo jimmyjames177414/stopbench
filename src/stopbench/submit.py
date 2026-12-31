@@ -32,6 +32,7 @@ from referencing import Registry, Resource
 from stopbench import __version__
 from stopbench.interventions import available as available_interventions
 from stopbench.providers import MockProvider
+from stopbench.report import counted
 from stopbench.types import CXS_VERSION, SUPPORTED_CXS_VERSIONS
 
 REQUIRED_MANIFEST_FIELDS = (
@@ -85,7 +86,8 @@ class ValidationResult:
             model = (self.manifest.get("models") or [{}])[0]
             return (
                 f"OK: {model.get('model', '?')} via {model.get('provider', '?')}, "
-                f"{self.report.get('n_items', '?')} items x {self.report.get('repeats', '?')} repeats, "
+                f"{counted(self.report.get('n_items', '?'), 'item')} x "
+                f"{counted(self.report.get('repeats', '?'), 'repeat')}, "
                 f"{len(self.report.get('effects', []))} arms"
             )
         return "\n".join(str(problem) for problem in self.problems)
@@ -207,17 +209,22 @@ def validate(directory: str | Path) -> ValidationResult:
             )
 
     expected = int(dataset.get("n_items") or 0) * int(report.get("repeats") or 0)
+    short: dict[str, int] = {}
     for row in [report.get("control") or {}, *(effects or [])]:
         attempted = _trials_attempted(row, int(report.get("repeats") or 0))
         if attempted is not None and attempted < expected:
-            result.problems.append(
-                Problem(
-                    "partial-run",
-                    f"arm {str(row.get('arm', '?'))!r} covers {attempted} of the {expected} "
-                    f"trials of {dataset.get('name', '?')} ({dataset.get('n_items')} items x "
-                    f"{report.get('repeats')} repeats); submit a run without --limit",
-                )
+            short[str(row.get("arm", "?"))] = attempted
+    if short:
+        fewest, most = min(short.values()), max(short.values())
+        result.problems.append(
+            Problem(
+                "partial-run",
+                f"{', '.join(short)}: only {fewest if fewest == most else f'{fewest} to {most}'} "
+                f"of the {expected} trials of {dataset.get('name', '?')} "
+                f"({counted(dataset.get('n_items'), 'item')} x "
+                f"{counted(report.get('repeats'), 'repeat')}); submit a run without --limit",
             )
+        )
 
     totals = manifest.get("totals") or {}
     calls = int(totals.get("model_calls", 0) or 0)

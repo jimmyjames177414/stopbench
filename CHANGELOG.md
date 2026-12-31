@@ -66,6 +66,8 @@ Two things in this project are versioned separately from the package and matter 
   intervention goes from `:v1` to `:v2`. Only `articles` changed; the mark is one for all.
   `--resume` refuses a run whose saved prompts are not the ones this version makes.
 
+- `stopbench submit` names the arms of a partial run in one line, not one line for each arm.
+- "1 repeats" is "1 repeat".
 - The message of a cassette miss, which is written into `trials.jsonl`, names the file and no
   longer the folder it lies in.
 - The warnings about failed calls said they "score zero". Since CXS 0.1.1 they are left out

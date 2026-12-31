@@ -307,6 +307,11 @@ class _AlwaysRight:
         return CompletionResponse(text=self.expected[question])
 
 
+def test_one_repeat_is_not_one_repeats(small_run: RunResult) -> None:
+    rendered = render_markdown({**small_run.report, "n_items": 1, "repeats": 1})
+    assert "over 1 item and 1 repeat." in rendered
+
+
 def test_a_run_without_spread_does_not_claim_a_resolvable_target(
     qa_dataset: Dataset, tmp_path: Path
 ) -> None:

@@ -278,6 +278,11 @@ def _verdict_label(verdict: str) -> str:
     return "**UNDERPOWERED**" if verdict == "underpowered" else f"`{verdict}`"
 
 
+def counted(number: Any, noun: str) -> str:
+    """``1 repeat``, ``5 repeats``."""
+    return f"{number} {noun}" + ("" if number == 1 else "s")
+
+
 def _source_text(effect: dict[str, Any]) -> str:
     source = str(effect.get("replication_target_source") or "source not recorded")
     return source.rstrip().rstrip(".")
@@ -419,7 +424,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append("")
     lines.append(
         f"Effect is the paired per-item difference against the `noop` control over "
-        f"{report['n_items']} items and {report['repeats']} repeats. Intervals are 95% "
+        f"{counted(report['n_items'], 'item')} and {counted(report['repeats'], 'repeat')}. Intervals are 95% "
         f"bootstrap percentile CIs over items. MDE is the smallest effect this run could "
         f"have detected at 80% power."
     )

@@ -99,8 +99,10 @@ def test_reject_the_toys_answers_under_a_real_models_name(tmp_path: Path) -> Non
 def test_reject_a_run_over_part_of_the_dataset(tmp_path: Path, small_run: RunResult) -> None:
     """Six of 150 questions are a try-out, not a row for the dataset they came from."""
     problems = submit.validate(small_run.directory).problems
-    assert {p.code for p in problems} == {"partial-run"}
-    assert "12 of the 300 trials" in str(problems[0])
+    assert [p.code for p in problems] == ["partial-run"], "one line, not one for each arm"
+    assert "noop, " in str(problems[0])
+    assert "only 12 of the 300 trials" in str(problems[0])
+    assert "(150 items x 2 repeats)" in str(problems[0])
 
 
 def test_failed_calls_do_not_make_a_complete_run_partial(tmp_path: Path) -> None:

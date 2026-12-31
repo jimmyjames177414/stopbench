@@ -13,7 +13,13 @@ from typing import Any
 from stopbench import __version__, datasets, interventions, scorers, submit
 from stopbench.cache import CachedProvider, DiskCache
 from stopbench.providers import CassetteProvider, MockProvider, OpenAICompatible, Provider
-from stopbench.report import build_report, load_run, render_markdown, token_deltas_from_trials
+from stopbench.report import (
+    build_report,
+    counted,
+    load_run,
+    render_markdown,
+    token_deltas_from_trials,
+)
 from stopbench.runner import MaxCallsExceeded, RunConfig, dry_run, run
 from stopbench.types import Side
 
@@ -201,7 +207,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         print(json.dumps(estimate.to_dict(), indent=2))
         print(
             f"\n{estimate.model_calls} model calls across {len(estimate.arms)} arms "
-            f"({estimate.n_items} items x {estimate.repeats} repeats). "
+            f"({counted(estimate.n_items, 'item')} x {counted(estimate.repeats, 'repeat')}). "
             f"Roughly {estimate.estimated_prompt_tokens:,} prompt tokens by our own estimator, "
             "which is not a provider tokenizer.",
             file=sys.stderr,
