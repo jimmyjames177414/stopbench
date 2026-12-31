@@ -30,6 +30,7 @@ from referencing import Registry, Resource
 
 from stopbench import __version__
 from stopbench.interventions import available as available_interventions
+from stopbench.providers import MockProvider
 from stopbench.types import CXS_VERSION, SUPPORTED_CXS_VERSIONS
 
 REQUIRED_MANIFEST_FIELDS = (
@@ -141,6 +142,15 @@ def validate(directory: str | Path) -> ValidationResult:
     else:
         for missing in (f for f in REQUIRED_MODEL_FIELDS if f not in models[0]):
             result.problems.append(Problem("model-field", f"models[0] is missing {missing!r}"))
+        name = models[0].get("model")
+        if models[0].get("provider") == MockProvider.name and name != MockProvider.name:
+            result.problems.append(
+                Problem(
+                    "toy-under-another-name",
+                    f"the built-in toy produced these answers, not {name!r}; run the model "
+                    "itself with --base-url",
+                )
+            )
 
     dataset = manifest.get("dataset") or {}
     for missing in (f for f in REQUIRED_DATASET_FIELDS if f not in dataset):

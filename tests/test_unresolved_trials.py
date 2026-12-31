@@ -178,6 +178,13 @@ def test_the_report_states_the_exclusions_beside_the_numbers(flaky_run: RunResul
     assert "| Excluded |" in rendered
 
 
+def test_a_run_nobody_answered_names_the_failure(tmp_path: Path, qa_dataset: Dataset) -> None:
+    """A wrong --base-url must say so, not complain about a missing control arm."""
+    config = RunConfig(dataset=qa_dataset, interventions=[], sides=["context"], limit=2)
+    with pytest.raises(ValueError, match="simulated endpoint failure"):
+        run(config, FlakyProvider(fail_every=1), model="flaky", params={}, out_dir=tmp_path)
+
+
 def test_a_clean_run_does_not_grow_a_permanently_zero_column(small_run: RunResult) -> None:
     rendered = (small_run.directory / "report.md").read_text(encoding="utf-8")
     assert "| Excluded |" not in rendered

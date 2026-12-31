@@ -56,6 +56,9 @@ def build_report(
 
     control = arm_item_means.get(NOOP_ID)
     if control is None:
+        failure = next((trial.error for trial in trials if trial.error), None)
+        if failure is not None:
+            raise ValueError(f"no control call was answered; the first failure was: {failure}")
         raise ValueError(
             "no control arm in this run: an effect size without a control arm is not "
             "reportable, and StopBench will not print one"

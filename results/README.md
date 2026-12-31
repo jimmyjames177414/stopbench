@@ -59,6 +59,7 @@ required.
 | Rejection | Why |
 |---|---|
 | no `manifest.json` | a run without a manifest is not reproducible |
+| answers from the built-in toy (`provider: mock`) under another model's name | nobody ran that model |
 | an effect with no confidence interval | every number needs its N, repeats and interval |
 | a `cxs_version` this build does not read | we will not guess at a format we do not know |
 | an intervention id that does not exist here | the number would not mean what its label says |

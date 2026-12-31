@@ -45,7 +45,10 @@ def _build_parser() -> argparse.ArgumentParser:
         help="which halves of the prompt to ablate: instruction, context, both",
     )
     run_parser.add_argument(
-        "--provider", default="mock", choices=["openai-compatible", "mock", "cassette"]
+        "--provider",
+        default=None,
+        choices=["openai-compatible", "mock", "cassette"],
+        help="default: openai-compatible when --base-url is given, otherwise the offline toy",
     )
     run_parser.add_argument("--model", default="mock", help="model id passed to the provider")
     run_parser.add_argument("--base-url", default=None, help="OpenAI-compatible endpoint")
@@ -114,9 +117,17 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _make_provider(args: argparse.Namespace) -> Provider:
-    if args.provider == "mock":
+    name = args.provider or ("openai-compatible" if args.base_url else "mock")
+    if name == "mock":
+        # The toy must never answer under a real model's name, or for a real endpoint.
+        if args.model != MockProvider.name or args.base_url:
+            raise SystemExit(
+                f"--model {args.model} would be answered by the built-in toy, not by a model. "
+                "For a real model give its --base-url and leave out --provider mock; for the "
+                "toy leave out --model and --base-url."
+            )
         return MockProvider(seed=args.seed)
-    if args.provider == "cassette":
+    if name == "cassette":
         if not args.cassette:
             raise SystemExit("--provider cassette requires --cassette PATH")
         return CassetteProvider(args.cassette)

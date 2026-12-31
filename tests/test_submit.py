@@ -12,6 +12,7 @@ results are self-reported and schema-validated, not independently verified.
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -80,6 +81,18 @@ def test_reject_a_run_that_mostly_errored(tmp_path: Path) -> None:
     result = submit.validate(target)
     assert not result.ok
     assert "error-rate" in {p.code for p in result.problems}
+
+
+def test_reject_the_toys_answers_under_a_real_models_name(tmp_path: Path) -> None:
+    """Runs made before `run` refused this are still on people's disks."""
+    target = tmp_path / "toy"
+    shutil.copytree(FIXTURES / "good", target)
+    manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+    manifest["models"][0]["model"] = "qwen3:8b"
+    (target / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert {p.code for p in submit.validate(target).problems} == {"toy-under-another-name"}
+    with pytest.raises(ValueError, match="built-in toy"):
+        submit.package(target, tmp_path / "results")
 
 
 def test_reject_a_report_without_a_control_arm(tmp_path: Path) -> None:

@@ -45,6 +45,12 @@ Two things in this project are versioned separately from the package and matter 
 
 ### Fixed
 
+- **A command that names a real model now asks that model.** `stopbench run --model X
+  --base-url Y` without `--provider` was answered by the built-in toy, under the name X.
+  `--base-url` now means the real endpoint. The toy refuses to run under any other name or
+  with a `--base-url`, `stopbench submit` rejects a run in which it did, and `--resume`
+  refuses trials that another model answered. **If you ran the README's old command without
+  `--provider`, those numbers are the toy's: run it again.**
 - **`articles` no longer takes the `A` out of `A1`.** A digit that touches a letter now
   belongs to the word. One shipped prompt changes: `qa.0018` said "up to1 size" with its
   articles deleted and now says "up to A1 size". The cassette and the README table are

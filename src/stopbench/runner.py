@@ -183,6 +183,11 @@ def run(
     # happened to execute.
     trials: list[Trial] = read_trials(trials_path) if resume else []
     outcomes: list[Outcome] = read_outcomes(outcomes_path) if resume else []
+    for other in {(t.model.provider, t.model.model) for t in trials} - {(provider.name, model)}:
+        raise ValueError(
+            f"cannot resume {experiment_id}: its trials came from {other[1]!r} via {other[0]!r}, "
+            f"not {model!r} via {provider.name!r}. One run is one model; start a new one."
+        )
     already = {(t.intervention_id, t.item_id, t.repeat_index) for t in trials}
 
     arms = config.arms()

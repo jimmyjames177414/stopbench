@@ -245,3 +245,21 @@ def test_arm_id_naming() -> None:
     assert arm_id("negation", "context") == "negation@context"
     assert arm_id(NOOP_ID, "context") == NOOP_ID
     assert arm_id("negation", None) == "negation"
+
+
+def test_resume_refuses_trials_that_another_model_answered(
+    qa_dataset: Dataset, tmp_path: Path
+) -> None:
+    """Otherwise the toy's first half would be reported under the second model's name."""
+    config = _config(qa_dataset, sides=["context"], repeats=1, limit=2)
+    first = run(config, MockProvider(), model="mock", params={}, out_dir=tmp_path)
+    with pytest.raises(ValueError, match="One run is one model"):
+        run(
+            config,
+            MockProvider(),
+            model="qwen3:8b",
+            params={},
+            out_dir=tmp_path,
+            resume=True,
+            experiment_id=first.experiment_id,
+        )
