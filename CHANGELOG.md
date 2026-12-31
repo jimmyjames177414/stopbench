@@ -62,7 +62,9 @@ Two things in this project are versioned separately from the package and matter 
   belongs to the word. One shipped prompt changes: `qa.0018` said "up to1 size" with its
   articles deleted and now says "up to A1 size". The cassette and the README table are
   re-recorded. A real-model run from before this has one damaged prompt in
-  `articles@context`.
+  `articles@context`. **Results name the rule that made them:** the `implementation` of every
+  intervention goes from `:v1` to `:v2`. Only `articles` changed; the mark is one for all.
+  `--resume` refuses a run whose saved prompts are not the ones this version makes.
 
 - The message of a cassette miss, which is written into `trials.jsonl`, names the file and no
   longer the folder it lies in.

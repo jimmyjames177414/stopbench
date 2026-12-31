@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 
+from stopbench import textops
 from stopbench.datasets import Dataset
 from stopbench.interventions import NOOP_ID, get
 from stopbench.prompt import arm_id, build
@@ -264,6 +266,31 @@ def test_resume_refuses_trials_that_another_model_answered(
             resume=True,
             experiment_id=first.experiment_id,
         )
+
+
+def test_resume_refuses_trials_whose_prompt_another_rule_made(
+    qa_dataset: Dataset, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Stopped before the articles rule changed, a run would mix two rules in one arm."""
+    config = _config(
+        qa_dataset, interventions=[get("articles")], sides=["context"], repeats=1, limit=18
+    )
+    with monkeypatch.context() as before:
+        before.setattr(textops, "_WORD_RE", re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*"))
+        run(config, MockProvider(), model="mock", params={}, out_dir=tmp_path, experiment_id="OLD")
+    path = tmp_path / "OLD" / "trials.jsonl"
+    saved = path.read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match=r"articles@context now makes another prompt of qa\.0018"):
+        run(
+            config,
+            MockProvider(),
+            model="mock",
+            params={},
+            out_dir=tmp_path,
+            resume=True,
+            experiment_id="OLD",
+        )
+    assert path.read_text(encoding="utf-8") == saved
 
 
 class _AlwaysRight:
