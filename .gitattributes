@@ -1,0 +1,3 @@
+# The datasets are pinned by sha256. A Windows checkout that turns LF into CRLF changes
+# every one of those digests, and stopbench then refuses to load them.
+* text=auto eol=lf

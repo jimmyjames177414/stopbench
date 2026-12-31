@@ -12,11 +12,13 @@ results are self-reported and schema-validated, not independently verified.
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 
 from stopbench import submit
+from stopbench.runner import RunResult
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "submissions"
 
@@ -80,6 +82,37 @@ def test_reject_a_run_that_mostly_errored(tmp_path: Path) -> None:
     result = submit.validate(target)
     assert not result.ok
     assert "error-rate" in {p.code for p in result.problems}
+
+
+def test_reject_the_toys_answers_under_a_real_models_name(tmp_path: Path) -> None:
+    """Runs made before `run` refused this are still on people's disks."""
+    target = tmp_path / "toy"
+    shutil.copytree(FIXTURES / "good", target)
+    manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+    manifest["models"][0]["model"] = "qwen3:8b"
+    (target / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert {p.code for p in submit.validate(target).problems} == {"toy-under-another-name"}
+    with pytest.raises(ValueError, match="built-in toy"):
+        submit.package(target, tmp_path / "results")
+
+
+def test_reject_a_run_over_part_of_the_dataset(tmp_path: Path, small_run: RunResult) -> None:
+    """Six of 150 questions are a try-out, not a row for the dataset they came from."""
+    problems = submit.validate(small_run.directory).problems
+    assert [p.code for p in problems] == ["partial-run"], "one line, not one for each arm"
+    assert "noop, " in str(problems[0])
+    assert "only 12 of the 300 trials" in str(problems[0])
+    assert "(150 items x 2 repeats)" in str(problems[0])
+
+
+def test_failed_calls_do_not_make_a_complete_run_partial(tmp_path: Path) -> None:
+    """Those are counted by the error rate, which allows a few."""
+    target = tmp_path / "few-errors"
+    shutil.copytree(FIXTURES / "good", target)
+    report = json.loads((target / "report.json").read_text(encoding="utf-8"))
+    report["control"] |= {"n_items": 149, "n_trials_resolved": 298, "n_trials_excluded": 2}
+    (target / "report.json").write_text(json.dumps(report), encoding="utf-8")
+    assert submit.validate(target).ok
 
 
 def test_reject_a_report_without_a_control_arm(tmp_path: Path) -> None:

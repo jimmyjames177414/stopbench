@@ -20,7 +20,7 @@ from stopbench.textops import Mode, estimate_tokens, protect, restore
 
 #: Bumped when an intervention's rule changes in a way that would move numbers. It is
 #: recorded in every run manifest so old results stay interpretable.
-IMPLEMENTATION_VERSION = "v1"
+IMPLEMENTATION_VERSION = "v2"
 
 
 @dataclass(frozen=True)

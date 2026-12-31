@@ -43,6 +43,38 @@ Two things in this project are versioned separately from the package and matter 
   leaving a small flat number to be misread as agreement with the literature.
 - `report.md` gains a `Verdict` column and a per-arm replication note.
 
+### Fixed
+
+- **A command that names a real model now asks that model.** `stopbench run --model X
+  --base-url Y` without `--provider` was answered by the built-in toy, under the name X.
+  `--base-url` now means the real endpoint. The toy refuses to run under any other name or
+  with a `--base-url`, `stopbench submit` rejects a run in which it did, and `--resume`
+  refuses trials that another model answered. **If you ran the README's old command without
+  `--provider`, those numbers are the toy's: run it again.**
+- **A run in which every item gave the same difference no longer claims a perfect MDE.**
+  It printed MDE `0.00` and called the `articles` target "resolvable", even from 22
+  questions. The MDE is now `n/a` (`null` in `report.json`) and `articles` reports
+  `UNDERPOWERED`, as the README promises. An `effect` whose MDE lies above the target is no
+  longer called a replication either.
+- **`stopbench submit` rejects a run over part of the dataset.** A `--limit 22` run of the
+  150 questions was "OK" and would have stood on the leaderboard as `qa-boolean`.
+- **`articles` no longer takes the `A` out of `A1`.** A digit that touches a letter now
+  belongs to the word. One shipped prompt changes: `qa.0018` said "up to1 size" with its
+  articles deleted and now says "up to A1 size". The cassette and the README table are
+  re-recorded. A real-model run from before this has one damaged prompt in
+  `articles@context`. **Results name the rule that made them:** the `implementation` of every
+  intervention goes from `:v1` to `:v2`. Only `articles` changed; the mark is one for all.
+  `--resume` refuses a run whose saved prompts are not the ones this version makes.
+
+- `stopbench submit` names the arms of a partial run in one line, not one line for each arm.
+- "1 repeats" is "1 repeat".
+- The message of a cassette miss, which is written into `trials.jsonl`, names the file and no
+  longer the folder it lies in.
+- The warnings about failed calls said they "score zero". Since CXS 0.1.1 they are left out
+  of every number, and the warnings now say so.
+- The commands for a real model state their cost, up to 9,750 calls, and `results/README.md` and
+  `CONTRIBUTING.md` no longer say `pip install stopbench`, which is not on PyPI.
+
 ### Changed - CXS 0.1.1, and it changed what the numbers mean
 
 **A provider error is no longer counted as a failure.** This is a break in comparability,

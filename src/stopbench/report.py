@@ -56,6 +56,9 @@ def build_report(
 
     control = arm_item_means.get(NOOP_ID)
     if control is None:
+        failure = next((trial.error for trial in trials if trial.error), None)
+        if failure is not None:
+            raise ValueError(f"no control call was answered; the first failure was: {failure}")
         raise ValueError(
             "no control arm in this run: an effect size without a control arm is not "
             "reportable, and StopBench will not print one"
@@ -275,6 +278,11 @@ def _verdict_label(verdict: str) -> str:
     return "**UNDERPOWERED**" if verdict == "underpowered" else f"`{verdict}`"
 
 
+def counted(number: Any, noun: str) -> str:
+    """``1 repeat``, ``5 repeats``."""
+    return f"{number} {noun}" + ("" if number == 1 else "s")
+
+
 def _source_text(effect: dict[str, Any]) -> str:
     source = str(effect.get("replication_target_source") or "source not recorded")
     return source.rstrip().rstrip(".")
@@ -292,7 +300,15 @@ def _replication_notes(report: dict[str, Any]) -> list[str]:
         if target is None:
             continue
         arm = str(effect.get("arm", "?"))
-        mde_pp = float(effect["mde"]) * 100
+        mde = effect["mde"]
+        resolvable = mde is not None and float(mde) <= float(target)
+        mde_text = (
+            "every item of this run gave the same difference. That leaves open what it could "
+            "have detected (MDE n/a), so"
+            if mde is None
+            else f"this run's MDE is {float(mde) * 100:.2f} pp. The target is below what this "
+            "run can resolve, so"
+        )
         target_pp = float(target) * 100
         lines.append("")
         if effect.get("power_verdict") == "underpowered":
@@ -308,16 +324,22 @@ def _replication_notes(report: dict[str, Any]) -> list[str]:
             lines.append(
                 f"> **`{arm}` is UNDERPOWERED, not null.** It carries a replication target "
                 f"of {target_pp:.2f} pp ({_source_text(effect)}), "
-                f"and this run's MDE is {mde_pp:.2f} pp. The target is below what this run "
-                f"can resolve, so a flat result here is **not** agreement with the published "
+                f"and {mde_text} a flat result here is **not** agreement with the published "
                 f"effect and the pipeline is **unvalidated** against it. {needed_text}"
+            )
+        elif resolvable:
+            lines.append(
+                f"> `{arm}` carries a replication target of {target_pp:.2f} pp "
+                f"({_source_text(effect)}). This "
+                f"run's MDE is {float(mde) * 100:.2f} pp, so the target is resolvable and the "
+                f"verdict above is interpretable as a replication result."
             )
         else:
             lines.append(
                 f"> `{arm}` carries a replication target of {target_pp:.2f} pp "
-                f"({_source_text(effect)}). This "
-                f"run's MDE is {mde_pp:.2f} pp, so the target is resolvable and the verdict "
-                f"above is interpretable as a replication result."
+                f"({_source_text(effect)}). Something moved, but "
+                f"{mde_text} this is **not** a replication of "
+                f"the published effect."
             )
     return lines
 
@@ -346,8 +368,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     if errors:
         calls = int(report.get("totals", {}).get("model_calls", 0))
         lines.append(
-            f"- **ERRORS: {errors} of {calls} calls failed.** Every failed call scores "
-            "zero, so the numbers below are not a measurement of this model."
+            f"- **ERRORS: {errors} of {calls} calls failed.** They are left "
+            "out of every number below, so this run is not complete."
         )
     resolution = report.get("resolution", {})
     dropped = int(resolution.get("excluded_trials", 0))
@@ -392,7 +414,7 @@ def render_markdown(report: dict[str, Any]) -> str:
                 verdict=_verdict_label(str(effect.get("power_verdict", "null"))),
                 p=effect["p_value"],
                 holm=effect["p_holm"],
-                mde=f"{effect['mde'] * 100:.2f}",
+                mde="n/a" if effect["mde"] is None else f"{effect['mde'] * 100:.2f}",
                 delta=effect["mean_token_delta"],
             )
         )
@@ -402,7 +424,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append("")
     lines.append(
         f"Effect is the paired per-item difference against the `noop` control over "
-        f"{report['n_items']} items and {report['repeats']} repeats. Intervals are 95% "
+        f"{counted(report['n_items'], 'item')} and {counted(report['repeats'], 'repeat')}. Intervals are 95% "
         f"bootstrap percentile CIs over items. MDE is the smallest effect this run could "
         f"have detected at 80% power."
     )
@@ -414,6 +436,12 @@ def render_markdown(report: dict[str, Any]) -> str:
         "target reports `null` meaning only *nothing larger than this run's MDE*, which is "
         "a weaker claim than *no effect*."
     )
+    if any(effect["mde"] is None for effect in report.get("effects", [])):
+        lines.append("")
+        lines.append(
+            "**MDE `n/a`**: every item gave the same difference, so there is no spread to "
+            "compute an MDE from. It does not mean that a small effect would have been seen."
+        )
     lines.extend(_replication_notes(report))
     if report.get("notes"):
         lines.append("")

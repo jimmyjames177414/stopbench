@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
+from stopbench import cli
 from stopbench.cli import main
+from stopbench.providers import CompletionRequest, CompletionResponse
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 QA_CASSETTE = REPO_ROOT / "examples" / "cassettes" / "qa-boolean.jsonl"
@@ -195,3 +198,45 @@ def test_openai_compatible_requires_a_base_url() -> None:
 def test_unknown_dataset_exits_one(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["run", "--dataset", "does-not-exist", "--dry-run"]) == 1
     assert "error:" in capsys.readouterr().err
+
+
+class _Endpoint:
+    """Stands in for the real adapter and remembers which model it was asked for."""
+
+    name = "openai-compatible"
+    asked: ClassVar[list[str]] = []
+
+    def __init__(self, *, base_url: str, api_key: str | None = None) -> None:
+        self.base_url = base_url
+
+    def complete(self, request: CompletionRequest) -> CompletionResponse:
+        self.asked.append(request.model)
+        return CompletionResponse(text="no")
+
+
+def test_a_base_url_asks_the_model_behind_it_and_not_the_toy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The README's command has no --provider. It once ran the toy under the model's name."""
+    monkeypatch.setattr(cli, "OpenAICompatible", _Endpoint)
+    monkeypatch.setattr(_Endpoint, "asked", [])
+    command = ["run", "--dataset", "qa-boolean", "--interventions", "negation", "--limit", "2"]
+    command += ["--repeats", "1", "--no-cache", "--quiet", "--bootstrap-resamples", "50"]
+    command += ["--model", "qwen3:8b", "--base-url", "http://localhost:1/v1"]
+    assert main([*command, "--out", str(tmp_path)]) == 0
+    assert set(_Endpoint.asked) == {"qwen3:8b"}
+    assert "`qwen3:8b` via `openai-compatible`" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["--model", "qwen3:8b"],
+        ["--model", "qwen3:8b", "--provider", "mock"],
+        ["--provider", "mock", "--base-url", "http://localhost:1/v1"],
+    ],
+)
+def test_the_toy_refuses_to_answer_for_a_real_model(arguments: list[str], tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="built-in toy"):
+        main(["run", "--dataset", "qa-boolean", "--no-cache", "--out", str(tmp_path), *arguments])
+    assert not list(tmp_path.iterdir())

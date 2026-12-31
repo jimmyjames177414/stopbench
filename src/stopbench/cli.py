@@ -13,7 +13,13 @@ from typing import Any
 from stopbench import __version__, datasets, interventions, scorers, submit
 from stopbench.cache import CachedProvider, DiskCache
 from stopbench.providers import CassetteProvider, MockProvider, OpenAICompatible, Provider
-from stopbench.report import build_report, load_run, render_markdown, token_deltas_from_trials
+from stopbench.report import (
+    build_report,
+    counted,
+    load_run,
+    render_markdown,
+    token_deltas_from_trials,
+)
 from stopbench.runner import MaxCallsExceeded, RunConfig, dry_run, run
 from stopbench.types import Side
 
@@ -45,7 +51,10 @@ def _build_parser() -> argparse.ArgumentParser:
         help="which halves of the prompt to ablate: instruction, context, both",
     )
     run_parser.add_argument(
-        "--provider", default="mock", choices=["openai-compatible", "mock", "cassette"]
+        "--provider",
+        default=None,
+        choices=["openai-compatible", "mock", "cassette"],
+        help="default: openai-compatible when --base-url is given, otherwise the offline toy",
     )
     run_parser.add_argument("--model", default="mock", help="model id passed to the provider")
     run_parser.add_argument("--base-url", default=None, help="OpenAI-compatible endpoint")
@@ -114,9 +123,17 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _make_provider(args: argparse.Namespace) -> Provider:
-    if args.provider == "mock":
+    name = args.provider or ("openai-compatible" if args.base_url else "mock")
+    if name == "mock":
+        # The toy must never answer under a real model's name, or for a real endpoint.
+        if args.model != MockProvider.name or args.base_url:
+            raise SystemExit(
+                f"--model {args.model} would be answered by the built-in toy, not by a model. "
+                "For a real model give its --base-url and leave out --provider mock; for the "
+                "toy leave out --model and --base-url."
+            )
         return MockProvider(seed=args.seed)
-    if args.provider == "cassette":
+    if name == "cassette":
         if not args.cassette:
             raise SystemExit("--provider cassette requires --cassette PATH")
         return CassetteProvider(args.cassette)
@@ -190,7 +207,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         print(json.dumps(estimate.to_dict(), indent=2))
         print(
             f"\n{estimate.model_calls} model calls across {len(estimate.arms)} arms "
-            f"({estimate.n_items} items x {estimate.repeats} repeats). "
+            f"({counted(estimate.n_items, 'item')} x {counted(estimate.repeats, 'repeat')}). "
             f"Roughly {estimate.estimated_prompt_tokens:,} prompt tokens by our own estimator, "
             "which is not a provider tokenizer.",
             file=sys.stderr,
@@ -227,7 +244,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
     if errors:
         print(
             f"WARNING: {errors} of {result.manifest.totals.get('model_calls', 0)} calls failed. "
-            "Failed calls score zero, so this run is not a measurement. Inspect "
+            "They are left out of every number above, so this run is not complete. Inspect "
             f"{result.directory}/trials.jsonl before reporting anything from it.",
             file=sys.stderr,
         )

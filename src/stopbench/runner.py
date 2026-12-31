@@ -183,10 +183,25 @@ def run(
     # happened to execute.
     trials: list[Trial] = read_trials(trials_path) if resume else []
     outcomes: list[Outcome] = read_outcomes(outcomes_path) if resume else []
+    for other in {(t.model.provider, t.model.model) for t in trials} - {(provider.name, model)}:
+        raise ValueError(
+            f"cannot resume {experiment_id}: its trials came from {other[1]!r} via {other[0]!r}, "
+            f"not {model!r} via {provider.name!r}. One run is one model; start a new one."
+        )
     already = {(t.intervention_id, t.item_id, t.repeat_index) for t in trials}
 
     arms = config.arms()
     items = config.items()
+    saved = {(t.intervention_id, t.item_id): t.prompt_sha256 for t in trials}
+    for arm in arms if saved else []:
+        for item in items:
+            prompt = build(item, arm.intervention, arm.side or "context", mode=config.mode)
+            if saved.get((arm.id, item.id), prompt.sha256) != prompt.sha256:
+                raise ValueError(
+                    f"cannot resume {experiment_id}: {arm.id} now makes another prompt of "
+                    f"{item.id} than the one that was asked. It was begun with another version of "
+                    "stopbench, another dataset or another --mode; start a new one."
+                )
     scorer_ids: set[str] = set()
     token_deltas: dict[str, list[int]] = defaultdict(list)
     calls_made = 0

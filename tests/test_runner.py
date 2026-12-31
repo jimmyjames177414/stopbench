@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 
+from stopbench import textops
 from stopbench.datasets import Dataset
 from stopbench.interventions import NOOP_ID, get
 from stopbench.prompt import arm_id, build
-from stopbench.providers import MockProvider
+from stopbench.providers import CompletionRequest, CompletionResponse, MockProvider
+from stopbench.report import render_markdown
 from stopbench.runner import MaxCallsExceeded, RunConfig, RunResult, dry_run, run
 
 
@@ -245,3 +248,89 @@ def test_arm_id_naming() -> None:
     assert arm_id("negation", "context") == "negation@context"
     assert arm_id(NOOP_ID, "context") == NOOP_ID
     assert arm_id("negation", None) == "negation"
+
+
+def test_resume_refuses_trials_that_another_model_answered(
+    qa_dataset: Dataset, tmp_path: Path
+) -> None:
+    """Otherwise the toy's first half would be reported under the second model's name."""
+    config = _config(qa_dataset, sides=["context"], repeats=1, limit=2)
+    first = run(config, MockProvider(), model="mock", params={}, out_dir=tmp_path)
+    with pytest.raises(ValueError, match="One run is one model"):
+        run(
+            config,
+            MockProvider(),
+            model="qwen3:8b",
+            params={},
+            out_dir=tmp_path,
+            resume=True,
+            experiment_id=first.experiment_id,
+        )
+
+
+def test_resume_refuses_trials_whose_prompt_another_rule_made(
+    qa_dataset: Dataset, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Stopped before the articles rule changed, a run would mix two rules in one arm."""
+    config = _config(
+        qa_dataset, interventions=[get("articles")], sides=["context"], repeats=1, limit=18
+    )
+    with monkeypatch.context() as before:
+        before.setattr(textops, "_WORD_RE", re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*"))
+        run(config, MockProvider(), model="mock", params={}, out_dir=tmp_path, experiment_id="OLD")
+    path = tmp_path / "OLD" / "trials.jsonl"
+    saved = path.read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match=r"articles@context now makes another prompt of qa\.0018"):
+        run(
+            config,
+            MockProvider(),
+            model="mock",
+            params={},
+            out_dir=tmp_path,
+            resume=True,
+            experiment_id="OLD",
+        )
+    assert path.read_text(encoding="utf-8") == saved
+
+
+class _AlwaysRight:
+    """A model that no deletion bothers, so every per-item difference is zero."""
+
+    name = "always-right"
+    base_url = None
+
+    def __init__(self, dataset: Dataset) -> None:
+        self.expected = {item.question: str(item.expected) for item in dataset.items}
+
+    def complete(self, request: CompletionRequest) -> CompletionResponse:
+        question = request.messages[-1]["content"].rsplit("\n\n", 1)[1]
+        return CompletionResponse(text=self.expected[question])
+
+
+def test_one_repeat_is_not_one_repeats(small_run: RunResult) -> None:
+    rendered = render_markdown({**small_run.report, "n_items": 1, "repeats": 1})
+    assert "over 1 item and 1 repeat." in rendered
+
+
+def test_a_run_without_spread_does_not_claim_a_resolvable_target(
+    qa_dataset: Dataset, tmp_path: Path
+) -> None:
+    config = _config(qa_dataset, interventions=[get("articles")], sides=["context"], limit=22)
+    result = run(config, _AlwaysRight(qa_dataset), model="m", params={}, out_dir=tmp_path)
+    rendered = (result.directory / "report.md").read_text(encoding="utf-8")
+    assert "**UNDERPOWERED** | 1.0000 | 1.0000 | n/a |" in rendered
+    assert "the target is resolvable" not in rendered
+    assert "**MDE `n/a`**" in rendered
+    assert "same difference. That leaves open" in rendered
+    assert "Infinity" not in (result.directory / "report.json").read_text(encoding="utf-8")
+
+
+def test_an_effect_beside_an_mde_above_the_target_is_not_called_a_replication(
+    small_run: RunResult,
+) -> None:
+    report = dict(small_run.report)
+    effect = {**report["effects"][0], "power_verdict": "effect", "mde": 0.28}
+    effect |= {"replication_target": 0.01, "replication_target_source": "a paper"}
+    rendered = render_markdown({**report, "effects": [effect]})
+    assert "the target is resolvable" not in rendered
+    assert "**not** a replication" in rendered

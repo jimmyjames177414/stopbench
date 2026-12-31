@@ -47,6 +47,11 @@ difference between "there is no effect here" and "we could not have seen one if 
 were". A null result whose magnitude is below the MDE means **underpowered**, not
 **absent**, and the README says so beside every null it prints.
 
+When every item gives the same difference, the formula has no spread to work with and would
+say zero. The report prints `n/a` instead (`null` in `report.json`), and an arm with a
+declared target then counts as `UNDERPOWERED`: a few identical answers are not a run that
+could have seen anything.
+
 With 150 items the MDE on `qa-boolean` runs at roughly 3-12 percentage points depending on
 how variable the per-item differences are. That is not small. A one-point article effect of
 the kind LLM-Microscope reports is **below** what this dataset can resolve, which is a real

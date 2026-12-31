@@ -1,11 +1,11 @@
 {
   "cxs_version": "0.1.1",
-  "experiment_id": "01M1J41TAZX71FCT8B2MEP03X5",
+  "experiment_id": "01MB72Q7Z9R0AHFMVQN4GEE9D6",
   "tool": {
     "name": "stopbench",
     "version": "0.1.0"
   },
-  "created_at": "2026-09-02T22:32:50Z",
+  "created_at": "2026-12-31T22:14:55Z",
   "model": {
     "provider": "mock",
     "base_url": null,
@@ -14,7 +14,7 @@
       "temperature": 0.0,
       "max_tokens": 64
     },
-    "observed_at": "2026-09-02T22:32:50Z"
+    "observed_at": "2026-12-31T22:14:55Z"
   },
   "dataset": {
     "name": "qa-boolean/v1",
@@ -26,7 +26,7 @@
   },
   "scorer": "exact_match:v1",
   "repeats": 2,
-  "n_items": 20,
+  "n_items": 150,
   "sides": [
     "instruction",
     "context"
@@ -39,43 +39,43 @@
   },
   "control": {
     "arm": "noop",
-    "mean": 0.725,
-    "n_items": 20,
-    "n_trials_resolved": 40,
+    "mean": 0.7133333333333334,
+    "n_items": 150,
+    "n_trials_resolved": 300,
     "n_trials_excluded": 0
   },
   "resolution": {
-    "resolved_trials": 120,
+    "resolved_trials": 900,
     "excluded_trials": 0,
     "excluded_by_arm": {},
     "note": "Rates in this report are computed over resolved trials only. Trials whose CXS verdict was 'error' or 'inconclusive' never resolved and are excluded from every denominator rather than scored zero."
   },
   "arm_means": {
-    "negation@context": 0.55,
-    "negation@instruction": 0.7,
-    "noop": 0.725
+    "negation@context": 0.47,
+    "negation@instruction": 0.7233333333333334,
+    "noop": 0.7133333333333334
   },
   "effects": [
     {
       "arm": "negation@context",
       "intervention_id": "negation",
       "side": "context",
-      "n_items": 20,
+      "n_items": 150,
       "repeats": 2,
-      "control_mean": 0.725,
-      "treatment_mean": 0.55,
-      "effect": -0.175,
-      "ci_low": -0.425,
-      "ci_high": 0.075,
-      "p_value": 0.29177082291770823,
-      "p_holm": 0.5835416458354165,
-      "mde": 0.37026640209144324,
-      "sd_diff": 0.5910516942393093,
-      "mean_token_delta": -0.55,
+      "control_mean": 0.7133333333333334,
+      "treatment_mean": 0.47,
+      "effect": -0.24333333333333335,
+      "ci_low": -0.33,
+      "ci_high": -0.16,
+      "p_value": 9.999000099990002e-05,
+      "p_holm": 0.00019998000199980003,
+      "mde": 0.12197919521843192,
+      "sd_diff": 0.5332459380295886,
+      "mean_token_delta": -0.54,
       "bootstrap_resamples": 10000,
-      "n_trials_resolved": 40,
+      "n_trials_resolved": 300,
       "n_trials_excluded": 0,
-      "power_verdict": "null",
+      "power_verdict": "effect",
       "replication_target": null,
       "replication_target_source": null,
       "n_for_target": null
@@ -84,20 +84,20 @@
       "arm": "negation@instruction",
       "intervention_id": "negation",
       "side": "instruction",
-      "n_items": 20,
+      "n_items": 150,
       "repeats": 2,
-      "control_mean": 0.725,
-      "treatment_mean": 0.7,
-      "effect": -0.025,
-      "ci_low": -0.1,
+      "control_mean": 0.7133333333333334,
+      "treatment_mean": 0.7233333333333334,
+      "effect": 0.01,
+      "ci_low": -0.03,
       "ci_high": 0.05,
-      "p_value": 1.0,
-      "p_holm": 1.0,
-      "mde": 0.12342213403048108,
-      "sd_diff": 0.1970172314131031,
+      "p_value": 0.7467253274672533,
+      "p_holm": 0.7467253274672533,
+      "mde": 0.056948661815946267,
+      "sd_diff": 0.24895755817370172,
       "mean_token_delta": -3.4,
       "bootstrap_resamples": 10000,
-      "n_trials_resolved": 40,
+      "n_trials_resolved": 300,
       "n_trials_excluded": 0,
       "power_verdict": "null",
       "replication_target": null,
@@ -106,14 +106,14 @@
     }
   ],
   "totals": {
-    "model_calls": 120,
+    "model_calls": 900,
     "errors": 0,
-    "prompt_tokens": 8386,
-    "completion_tokens": 120
+    "prompt_tokens": 62652,
+    "completion_tokens": 900
   },
   "cache": {
     "hits": 0,
-    "misses": 120
+    "misses": 900
   },
   "notes": ""
 }

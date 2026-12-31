@@ -96,6 +96,15 @@ def test_cassette_refuses_to_invent_a_response() -> None:
         cassette.complete(_request("A passage nobody recorded.\n\nA question?"))
 
 
+def test_a_cassette_miss_does_not_publish_the_folder_it_lies_in() -> None:
+    """The message is written into trials.jsonl, which --include-trials packs for sharing."""
+    path = REPO_ROOT / "examples" / "cassettes" / "qa-boolean.jsonl"
+    with pytest.raises(ProviderError) as miss:
+        CassetteProvider(path).complete(_request("A passage nobody recorded.\n\nA question?"))
+    assert path.name in str(miss.value)
+    assert str(path.parent) not in str(miss.value)
+
+
 def test_cassette_declares_its_origin_as_synthetic() -> None:
     """Nothing derived from this file may be presented as a model result."""
     cassette = CassetteProvider(REPO_ROOT / "examples" / "cassettes" / "qa-boolean.jsonl")
