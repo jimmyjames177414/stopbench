@@ -77,7 +77,8 @@ cell less silly than it first looks - but it is still the fixture's behaviour, m
 **`semantic-redundancy@context` is exactly zero with a zero-width interval.** The
 `qa-boolean` passages contain no restated sentences, so that arm's prompts are
 byte-identical to the control's. A zero-width interval is the correct report for "these
-were the same prompts", and it is a useful thing to be able to recognise.
+were the same prompts", and it is a useful thing to be able to recognise. Its MDE reads
+`n/a`, not zero: a run without spread cannot say how small an effect it would have seen.
 
 ## The crossover
 

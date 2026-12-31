@@ -178,6 +178,29 @@ def test_estimate_labels_an_unresolvable_target_and_prints_the_required_n() -> N
     assert effect.to_dict()["power_verdict"] == "underpowered"
 
 
+def test_identical_answers_do_not_make_a_run_infinitely_sensitive() -> None:
+    """22 right with and without articles once printed MDE 0.00 and called the 1 pp target
+    resolvable. The README promises UNDERPOWERED, never null."""
+    control = {f"i{n}": 1.0 for n in range(22)}
+    effect = stats.estimate(
+        arm="articles@context",
+        intervention_id="articles",
+        side="context",
+        control=control,
+        treatment=dict(control),
+        repeats=1,
+        token_deltas=[-2] * 22,
+        resamples=200,
+        replication_target=0.01,
+        replication_target_source="LLM-Microscope, arXiv:2502.15007",
+    )
+    assert effect.power_verdict == "underpowered"
+    assert effect.to_dict()["mde"] is None
+    assert effect.n_for_target is None
+    # The same difference reached by two roads differs in its last bit; that is not spread.
+    assert stats.stdev([1.0 - 0.8, 0.6 - 0.4]) == 0.0
+
+
 def test_estimate_without_a_target_reports_no_required_n() -> None:
     control = {f"i{n}": 1.0 for n in range(20)}
     effect = stats.estimate(

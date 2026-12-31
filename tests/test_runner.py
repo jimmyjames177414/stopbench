@@ -10,7 +10,8 @@ import pytest
 from stopbench.datasets import Dataset
 from stopbench.interventions import NOOP_ID, get
 from stopbench.prompt import arm_id, build
-from stopbench.providers import MockProvider
+from stopbench.providers import CompletionRequest, CompletionResponse, MockProvider
+from stopbench.report import render_markdown
 from stopbench.runner import MaxCallsExceeded, RunConfig, RunResult, dry_run, run
 
 
@@ -263,3 +264,40 @@ def test_resume_refuses_trials_that_another_model_answered(
             resume=True,
             experiment_id=first.experiment_id,
         )
+
+
+class _AlwaysRight:
+    """A model that no deletion bothers, so every per-item difference is zero."""
+
+    name = "always-right"
+    base_url = None
+
+    def __init__(self, dataset: Dataset) -> None:
+        self.expected = {item.question: str(item.expected) for item in dataset.items}
+
+    def complete(self, request: CompletionRequest) -> CompletionResponse:
+        question = request.messages[-1]["content"].rsplit("\n\n", 1)[1]
+        return CompletionResponse(text=self.expected[question])
+
+
+def test_a_run_without_spread_does_not_claim_a_resolvable_target(
+    qa_dataset: Dataset, tmp_path: Path
+) -> None:
+    config = _config(qa_dataset, interventions=[get("articles")], sides=["context"], limit=22)
+    result = run(config, _AlwaysRight(qa_dataset), model="m", params={}, out_dir=tmp_path)
+    rendered = (result.directory / "report.md").read_text(encoding="utf-8")
+    assert "**UNDERPOWERED** | 1.0000 | 1.0000 | n/a |" in rendered
+    assert "the target is resolvable" not in rendered
+    assert "**MDE `n/a`**" in rendered
+    assert "Infinity" not in (result.directory / "report.json").read_text(encoding="utf-8")
+
+
+def test_an_effect_beside_an_mde_above_the_target_is_not_called_a_replication(
+    small_run: RunResult,
+) -> None:
+    report = dict(small_run.report)
+    effect = {**report["effects"][0], "power_verdict": "effect", "mde": 0.28}
+    effect |= {"replication_target": 0.01, "replication_target_source": "a paper"}
+    rendered = render_markdown({**report, "effects": [effect]})
+    assert "the target is resolvable" not in rendered
+    assert "**not** a replication" in rendered

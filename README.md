@@ -65,7 +65,7 @@ rule and what each number is a property of.</sub>
 | `negation` | instruction | 71.33% | -0.44 | [-3.78, +2.89] | `null` | 0.7532 | 1.0000 | 5.00 | -3.4 |
 | `pronouns` | context | 60.67% | -11.11 | [-16.44, -6.22] | `effect` | 0.0002 | 0.0022 | 7.32 | -0.7 |
 | `pronouns` | instruction | 73.11% | +1.33 | [-2.00, +4.67] | `null` | 0.5241 | 1.0000 | 4.83 | -2.6 |
-| `semantic-redundancy` | context | 71.78% | +0.00 | [+0.00, +0.00] | `null` | 1.0000 | 1.0000 | 0.00 | +0.0 |
+| `semantic-redundancy` | context | 71.78% | +0.00 | [+0.00, +0.00] | `null` | 1.0000 | 1.0000 | n/a | +0.0 |
 | `semantic-redundancy` | instruction | 73.78% | +2.00 | [-1.56, +5.33] | `null` | 0.3245 | 1.0000 | 5.02 | -10.8 |
 | `temporal` | context | 72.00% | +0.22 | [-2.00, +2.44] | `null` | 0.9243 | 1.0000 | 3.12 | -0.2 |
 | `temporal` | instruction | 71.33% | -0.44 | [-4.00, +3.11] | `null` | 0.7673 | 1.0000 | 5.23 | -1.0 |
@@ -73,6 +73,8 @@ rule and what each number is a property of.</sub>
 Effect is the paired per-item difference against the `noop` control over 150 items and 3 repeats. Intervals are 95% bootstrap percentile CIs over items. MDE is the smallest effect this run could have detected at 80% power.
 
 **Verdict** is `effect` when the interval excludes zero; **`UNDERPOWERED`** when it does not and the arm's declared replication target is smaller than the MDE, which is not evidence of absence; and `null` otherwise. An arm with no declared target reports `null` meaning only *nothing larger than this run's MDE*, which is a weaker claim than *no effect*.
+
+**MDE `n/a`**: every item gave the same difference, so there is no spread to compute an MDE from. It does not mean that a small effect would have been seen.
 
 > **`articles@context` is UNDERPOWERED, not null.** It carries a replication target of 1.00 pp (LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on MMLU at 8B scale), and this run's MDE is 4.89 pp. The target is below what this run can resolve, so a flat result here is **not** agreement with the published effect and the pipeline is **unvalidated** against it. Detecting 1.00 pp at the variability observed in this run would need about **3,590 items** (this run used 150).
 
@@ -88,13 +90,13 @@ Effect is the paired per-item difference against the `noop` control over 150 ite
 |---|---|---|---|---|---|---|---|---|---|
 | `articles` | context | 92.33% | +0.00 | [-4.67, +4.33] | **UNDERPOWERED** | 1.0000 | 1.0000 | 6.50 | -2.1 |
 | `articles` | instruction | 88.33% | -4.00 | [-8.67, +0.33] | **UNDERPOWERED** | 0.0827 | 0.9096 | 6.54 | -16.1 |
-| `exception-language` | context | 92.33% | +0.00 | [+0.00, +0.00] | `null` | 1.0000 | 1.0000 | 0.00 | -0.0 |
+| `exception-language` | context | 92.33% | +0.00 | [+0.00, +0.00] | `null` | 1.0000 | 1.0000 | n/a | -0.0 |
 | `exception-language` | instruction | 92.00% | -0.33 | [-4.67, +4.00] | `null` | 1.0000 | 1.0000 | 6.30 | -2.5 |
 | `negation` | context | 91.67% | -0.67 | [-2.00, +0.67] | `null` | 0.6249 | 1.0000 | 1.87 | -0.2 |
 | `negation` | instruction | 0.00% | -92.33 | [-95.33, -89.33] | `effect` | 0.0001 | 0.0012 | 4.17 | -2.0 |
 | `pronouns` | context | 91.33% | -1.00 | [-3.67, +1.33] | `null` | 0.6209 | 1.0000 | 3.62 | -0.5 |
 | `pronouns` | instruction | 92.33% | +0.00 | [-4.00, +4.33] | `null` | 1.0000 | 1.0000 | 5.94 | -3.8 |
-| `semantic-redundancy` | context | 92.33% | +0.00 | [+0.00, +0.00] | `null` | 1.0000 | 1.0000 | 0.00 | +0.0 |
+| `semantic-redundancy` | context | 92.33% | +0.00 | [+0.00, +0.00] | `null` | 1.0000 | 1.0000 | n/a | +0.0 |
 | `semantic-redundancy` | instruction | 93.33% | +1.00 | [-3.33, +5.00] | `null` | 0.7708 | 1.0000 | 6.15 | -13.5 |
 | `temporal` | context | 91.67% | -0.67 | [-2.33, +1.00] | `null` | 0.6869 | 1.0000 | 2.29 | -0.1 |
 | `temporal` | instruction | 90.33% | -2.00 | [-6.67, +2.67] | `null` | 0.4894 | 1.0000 | 6.74 | -1.0 |
@@ -102,6 +104,8 @@ Effect is the paired per-item difference against the `noop` control over 150 ite
 Effect is the paired per-item difference against the `noop` control over 100 items and 3 repeats. Intervals are 95% bootstrap percentile CIs over items. MDE is the smallest effect this run could have detected at 80% power.
 
 **Verdict** is `effect` when the interval excludes zero; **`UNDERPOWERED`** when it does not and the arm's declared replication target is smaller than the MDE, which is not evidence of absence; and `null` otherwise. An arm with no declared target reports `null` meaning only *nothing larger than this run's MDE*, which is a weaker claim than *no effect*.
+
+**MDE `n/a`**: every item gave the same difference, so there is no spread to compute an MDE from. It does not mean that a small effect would have been seen.
 
 > **`articles@context` is UNDERPOWERED, not null.** It carries a replication target of 1.00 pp (LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on MMLU at 8B scale), and this run's MDE is 6.50 pp. The target is below what this run can resolve, so a flat result here is **not** agreement with the published effect and the pipeline is **unvalidated** against it. Detecting 1.00 pp at the variability observed in this run would need about **4,229 items** (this run used 100).
 

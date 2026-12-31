@@ -96,7 +96,8 @@ class Effect:
             "ci_high": self.ci_high,
             "p_value": self.p_value,
             "p_holm": self.p_holm,
-            "mde": self.mde,
+            # JSON has no infinity: null means this run cannot say what it could detect.
+            "mde": self.mde if math.isfinite(self.mde) else None,
             "sd_diff": self.sd_diff,
             "mean_token_delta": self.mean_token_delta,
             "bootstrap_resamples": self.bootstrap_resamples,
@@ -114,8 +115,12 @@ def mean(values: list[float]) -> float:
 
 
 def stdev(values: list[float]) -> float:
-    """Sample standard deviation. Zero for fewer than two values."""
-    if len(values) < 2:
+    """Sample standard deviation. Zero for fewer than two values, or values all alike.
+
+    The tolerance is for differences of rates: 1.0 - 0.8 and 0.6 - 0.4 are the same
+    difference, and the last bit of a float must not pass for spread.
+    """
+    if len(values) < 2 or max(values) - min(values) < 1e-9:
         return 0.0
     average = mean(values)
     variance = math.fsum((value - average) ** 2 for value in values) / (len(values) - 1)
@@ -194,11 +199,14 @@ def minimum_detectable_effect(
 
     ``(z_alpha + z_power) * sd(diff) / sqrt(n)``. Report it beside every null result, or
     a reader cannot tell "there is no effect" from "we could not have seen one".
+
+    Infinite when the items show no spread at all. The formula would give zero there, and
+    a handful of identical answers cannot detect an arbitrarily small effect.
     """
-    n = len(differences)
-    if n < 2:
+    sd = stdev(differences)
+    if sd == 0.0:
         return float("inf")
-    return (alpha_z + power_z) * stdev(differences) / math.sqrt(n)
+    return (alpha_z + power_z) * sd / math.sqrt(len(differences))
 
 
 def items_needed_for(target: float, sd: float) -> int | None:

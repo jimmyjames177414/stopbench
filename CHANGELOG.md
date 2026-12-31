@@ -51,6 +51,11 @@ Two things in this project are versioned separately from the package and matter 
   with a `--base-url`, `stopbench submit` rejects a run in which it did, and `--resume`
   refuses trials that another model answered. **If you ran the README's old command without
   `--provider`, those numbers are the toy's: run it again.**
+- **A run in which every item gave the same difference no longer claims a perfect MDE.**
+  It printed MDE `0.00` and called the `articles` target "resolvable", even from 22
+  questions. The MDE is now `n/a` (`null` in `report.json`) and `articles` reports
+  `UNDERPOWERED`, as the README promises. An `effect` whose MDE lies above the target is no
+  longer called a replication either.
 - **`articles` no longer takes the `A` out of `A1`.** A digit that touches a letter now
   belongs to the word. One shipped prompt changes: `qa.0018` said "up to1 size" with its
   articles deleted and now says "up to A1 size". The cassette and the README table are

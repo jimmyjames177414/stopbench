@@ -295,7 +295,15 @@ def _replication_notes(report: dict[str, Any]) -> list[str]:
         if target is None:
             continue
         arm = str(effect.get("arm", "?"))
-        mde_pp = float(effect["mde"]) * 100
+        mde = effect["mde"]
+        resolvable = mde is not None and float(mde) <= float(target)
+        mde_text = (
+            "every item of this run gave the same difference, so it cannot say what it could "
+            "have detected (MDE n/a), so"
+            if mde is None
+            else f"this run's MDE is {float(mde) * 100:.2f} pp. The target is below what this "
+            "run can resolve, so"
+        )
         target_pp = float(target) * 100
         lines.append("")
         if effect.get("power_verdict") == "underpowered":
@@ -311,16 +319,22 @@ def _replication_notes(report: dict[str, Any]) -> list[str]:
             lines.append(
                 f"> **`{arm}` is UNDERPOWERED, not null.** It carries a replication target "
                 f"of {target_pp:.2f} pp ({_source_text(effect)}), "
-                f"and this run's MDE is {mde_pp:.2f} pp. The target is below what this run "
-                f"can resolve, so a flat result here is **not** agreement with the published "
+                f"and {mde_text} a flat result here is **not** agreement with the published "
                 f"effect and the pipeline is **unvalidated** against it. {needed_text}"
+            )
+        elif resolvable:
+            lines.append(
+                f"> `{arm}` carries a replication target of {target_pp:.2f} pp "
+                f"({_source_text(effect)}). This "
+                f"run's MDE is {float(mde) * 100:.2f} pp, so the target is resolvable and the "
+                f"verdict above is interpretable as a replication result."
             )
         else:
             lines.append(
                 f"> `{arm}` carries a replication target of {target_pp:.2f} pp "
-                f"({_source_text(effect)}). This "
-                f"run's MDE is {mde_pp:.2f} pp, so the target is resolvable and the verdict "
-                f"above is interpretable as a replication result."
+                f"({_source_text(effect)}). Something moved, but "
+                f"{mde_text} this is **not** a replication of "
+                f"the published effect."
             )
     return lines
 
@@ -395,7 +409,7 @@ def render_markdown(report: dict[str, Any]) -> str:
                 verdict=_verdict_label(str(effect.get("power_verdict", "null"))),
                 p=effect["p_value"],
                 holm=effect["p_holm"],
-                mde=f"{effect['mde'] * 100:.2f}",
+                mde="n/a" if effect["mde"] is None else f"{effect['mde'] * 100:.2f}",
                 delta=effect["mean_token_delta"],
             )
         )
@@ -417,6 +431,12 @@ def render_markdown(report: dict[str, Any]) -> str:
         "target reports `null` meaning only *nothing larger than this run's MDE*, which is "
         "a weaker claim than *no effect*."
     )
+    if any(effect["mde"] is None for effect in report.get("effects", [])):
+        lines.append("")
+        lines.append(
+            "**MDE `n/a`**: every item gave the same difference, so there is no spread to "
+            "compute an MDE from. It does not mean that a small effect would have been seen."
+        )
     lines.extend(_replication_notes(report))
     if report.get("notes"):
         lines.append("")
