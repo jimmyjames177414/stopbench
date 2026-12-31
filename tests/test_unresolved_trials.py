@@ -174,6 +174,8 @@ def test_the_report_states_the_exclusions_beside_the_numbers(flaky_run: RunResul
     rendered = (flaky_run.directory / "report.md").read_text(encoding="utf-8")
     assert "did not resolve and are excluded from every denominator" in rendered
     assert "not scored zero" in rendered
+    assert "left out of every number" in rendered
+    assert "scores zero" not in rendered
     assert "resolved trials" in rendered
     assert "| Excluded |" in rendered
 

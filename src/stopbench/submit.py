@@ -227,7 +227,7 @@ def validate(directory: str | Path) -> ValidationResult:
             Problem(
                 "error-rate",
                 f"{errors} of {calls} calls failed ({errors / calls:.1%}); failed calls "
-                f"score zero, so this is not a measurement. Threshold is {MAX_ERROR_RATE:.0%}.",
+                f"are left out of every number, so too much is missing. Threshold is {MAX_ERROR_RATE:.0%}.",
             )
         )
 

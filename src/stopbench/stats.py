@@ -16,7 +16,7 @@ Seven rules, and all seven are implemented here rather than left to the reader:
 Method reference, cited rather than claimed: Miller, *Adding Error Bars to Evals*,
 arXiv:2411.00640.
 
-Pure standard library on purpose: no numpy, so ``pip install stopbench`` stays small and
+Pure standard library on purpose: no numpy, so the install stays small and
 the arithmetic is auditable by reading it.
 """
 

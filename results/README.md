@@ -27,15 +27,18 @@ says they measured."
 
 Four steps, and none of them need anything from the maintainer.
 
-```bash
-pip install stopbench          # or: uvx stopbench ...
+Nothing is published to a package index. `stopbench ...` below stands for
+`uvx --from git+https://github.com/jimmyjames177414/stopbench stopbench ...`, or for
+`uv run stopbench ...` inside a clone.
 
+```bash
 # 1. See what it will cost before you spend anything.
 stopbench run --dataset qa-boolean --interventions all \
     --model <your-model> --base-url <your-endpoint> --dry-run
 
-# 2. Run it. Any OpenAI-compatible endpoint works: Ollama, vLLM, LM Studio,
-#    llama.cpp, OpenRouter, Together, Groq, DeepSeek, OpenAI.
+# 2. Run it: up to 9,750 calls (150 items x 13 arms x 5 repeats). Any OpenAI-compatible
+#    endpoint works: Ollama, vLLM, LM Studio, llama.cpp, OpenRouter, Together, Groq,
+#    DeepSeek, OpenAI.
 stopbench run --dataset qa-boolean --interventions all \
     --sides instruction,context --repeats 5 \
     --model <your-model> --base-url <your-endpoint> --out results/
@@ -65,7 +68,7 @@ required.
 | an intervention id that does not exist here | the number would not mean what its label says |
 | a run over part of the dataset (`--limit`) | a row for `qa-boolean` means all of `qa-boolean` |
 | no `noop` control arm | an effect size without a control is not an effect size |
-| more than 5% of calls errored | failed calls score zero, so the table is not a measurement |
+| more than 5% of calls errored | failed calls are left out of every number, and too many are missing for the rest to be a measurement |
 
 ## Please also tell us
 

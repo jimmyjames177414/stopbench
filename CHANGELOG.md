@@ -64,6 +64,11 @@ Two things in this project are versioned separately from the package and matter 
   re-recorded. A real-model run from before this has one damaged prompt in
   `articles@context`.
 
+- The warnings about failed calls said they "score zero". Since CXS 0.1.1 they are left out
+  of every number, and the warnings now say so.
+- The commands for a real model state their cost, up to 9,750 calls, and `results/README.md` and
+  `CONTRIBUTING.md` no longer say `pip install stopbench`, which is not on PyPI.
+
 ### Changed - CXS 0.1.1, and it changed what the numbers mean
 
 **A provider error is no longer counted as a failure.** This is a break in comparability,

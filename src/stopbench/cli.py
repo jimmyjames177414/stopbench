@@ -238,7 +238,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
     if errors:
         print(
             f"WARNING: {errors} of {result.manifest.totals.get('model_calls', 0)} calls failed. "
-            "Failed calls score zero, so this run is not a measurement. Inspect "
+            "They are left out of every number above, so this run is not complete. Inspect "
             f"{result.directory}/trials.jsonl before reporting anything from it.",
             file=sys.stderr,
         )

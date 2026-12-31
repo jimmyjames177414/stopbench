@@ -12,7 +12,8 @@ contribution.
 Full instructions in [`results/README.md`](results/README.md). The short version:
 
 ```bash
-pip install stopbench
+# stopbench = uvx --from git+https://github.com/jimmyjames177414/stopbench stopbench
+# up to 9,750 calls with these defaults; --dry-run shows the cost first
 stopbench run --dataset qa-boolean --interventions all \
     --model <yours> --base-url <yours> --out results/
 stopbench submit results/<experiment-id>/ --out results/

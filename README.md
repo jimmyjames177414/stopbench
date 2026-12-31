@@ -159,7 +159,8 @@ Groq, DeepSeek, OpenAI.
 stopbench run --dataset qa-boolean --interventions all \
     --model qwen3:8b --base-url http://localhost:11434/v1 --dry-run
 
-# Then run it. --max-calls N is a hard stop; responses are cached on disk.
+# Then run it: up to 9,750 calls and 780,000 prompt tokens (150 items x 13 arms x 5 repeats).
+# --max-calls N is a hard stop; responses are cached on disk.
 export STOPBENCH_API_KEY=...        # not needed for a local endpoint
 stopbench run --dataset qa-boolean --interventions all \
     --sides instruction,context --repeats 5 \
@@ -179,6 +180,7 @@ Submitting takes four commands and needs nothing from us. See
 [`results/README.md`](results/README.md):
 
 ```bash
+# up to 9,750 calls with these defaults
 stopbench run --dataset qa-boolean --interventions all --model <yours> --base-url <yours> --out results/
 stopbench submit results/<experiment-id>/ --out results/
 # open a PR adding results/<model>/<date>/

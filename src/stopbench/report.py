@@ -363,8 +363,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     if errors:
         calls = int(report.get("totals", {}).get("model_calls", 0))
         lines.append(
-            f"- **ERRORS: {errors} of {calls} calls failed.** Every failed call scores "
-            "zero, so the numbers below are not a measurement of this model."
+            f"- **ERRORS: {errors} of {calls} calls failed.** They are left "
+            "out of every number below, so this run is not complete."
         )
     resolution = report.get("resolution", {})
     dropped = int(resolution.get("excluded_trials", 0))
