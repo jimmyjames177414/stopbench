@@ -63,6 +63,7 @@ required.
 | an effect with no confidence interval | every number needs its N, repeats and interval |
 | a `cxs_version` this build does not read | we will not guess at a format we do not know |
 | an intervention id that does not exist here | the number would not mean what its label says |
+| a run over part of the dataset (`--limit`) | a row for `qa-boolean` means all of `qa-boolean` |
 | no `noop` control arm | an effect size without a control is not an effect size |
 | more than 5% of calls errored | failed calls score zero, so the table is not a measurement |
 

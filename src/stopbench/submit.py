@@ -8,12 +8,13 @@ we check that a submission is **complete, well-formed and self-consistent**. We 
 re-run somebody else's model, so submitted results are **self-reported and
 schema-validated, not independently verified**.
 
-Four rejections are load-bearing and each has a test:
+Five rejections are load-bearing and each has a test:
 
 * no ``manifest.json``
 * an effect reported without a confidence interval
 * a ``cxs_version`` this build does not understand
 * an intervention id that does not exist in this build
+* a run over only part of the dataset
 """
 
 from __future__ import annotations
@@ -205,6 +206,19 @@ def validate(directory: str | Path) -> ValidationResult:
                 )
             )
 
+    expected = int(dataset.get("n_items") or 0) * int(report.get("repeats") or 0)
+    for row in [report.get("control") or {}, *(effects or [])]:
+        attempted = _trials_attempted(row, int(report.get("repeats") or 0))
+        if attempted is not None and attempted < expected:
+            result.problems.append(
+                Problem(
+                    "partial-run",
+                    f"arm {str(row.get('arm', '?'))!r} covers {attempted} of the {expected} "
+                    f"trials of {dataset.get('name', '?')} ({dataset.get('n_items')} items x "
+                    f"{report.get('repeats')} repeats); submit a run without --limit",
+                )
+            )
+
     totals = manifest.get("totals") or {}
     calls = int(totals.get("model_calls", 0) or 0)
     errors = int(totals.get("errors", 0) or 0)
@@ -227,6 +241,16 @@ def validate(directory: str | Path) -> ValidationResult:
 
     _validate_against_schemas(path, manifest, result)
     return result
+
+
+def _trials_attempted(row: dict[str, Any], repeats: int) -> int | None:
+    """Trials an arm ran, failed calls included: those are the error rate's business.
+
+    Submissions from before CXS 0.1.1 carry no trial counts, so items stand in for them.
+    """
+    if row.get("n_trials_resolved") is not None:
+        return int(row["n_trials_resolved"]) + int(row.get("n_trials_excluded") or 0)
+    return None if row.get("n_items") is None else int(row["n_items"]) * repeats
 
 
 def schema_validator(schema_name: str) -> jsonschema.Draft202012Validator | None:

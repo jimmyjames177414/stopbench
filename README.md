@@ -255,8 +255,8 @@ p-values alongside raw ones, and a minimum detectable effect so a null result is
 interpretable. [`docs/statistics.md`](docs/statistics.md) has the formulas.
 
 **A submission path** and `stopbench submit`, which rejects a submission with no manifest,
-the built-in toy's answers under another model's name, no interval, an unreadable schema version, an unknown intervention id, no control arm, or
-an error rate above 5%.
+the built-in toy's answers under another model's name, no interval, an unreadable schema version, an unknown intervention id, no control arm, only
+part of the dataset, or an error rate above 5%.
 
 **CXS v0.1.1 conformance**: results are written in the shared interchange format,
 `schemas/` is vendored rather than installed, and `tests/test_cxs_conformance.py` asserts a

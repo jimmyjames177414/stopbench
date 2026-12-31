@@ -24,7 +24,7 @@ is working.
 ```bash
 stopbench run --dataset qa-boolean --interventions negation \
     --sides instruction,context --provider mock --model mock \
-    --repeats 2 --limit 20 --no-cache --out <scratch>
+    --repeats 2 --no-cache --out <scratch>
 ```
 
 Regenerate it the same way and copy `manifest.json`, `interventions.json`, `report.json`

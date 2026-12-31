@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from stopbench import submit
+from stopbench.runner import RunResult
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "submissions"
 
@@ -93,6 +94,23 @@ def test_reject_the_toys_answers_under_a_real_models_name(tmp_path: Path) -> Non
     assert {p.code for p in submit.validate(target).problems} == {"toy-under-another-name"}
     with pytest.raises(ValueError, match="built-in toy"):
         submit.package(target, tmp_path / "results")
+
+
+def test_reject_a_run_over_part_of_the_dataset(tmp_path: Path, small_run: RunResult) -> None:
+    """Six of 150 questions are a try-out, not a row for the dataset they came from."""
+    problems = submit.validate(small_run.directory).problems
+    assert {p.code for p in problems} == {"partial-run"}
+    assert "12 of the 300 trials" in str(problems[0])
+
+
+def test_failed_calls_do_not_make_a_complete_run_partial(tmp_path: Path) -> None:
+    """Those are counted by the error rate, which allows a few."""
+    target = tmp_path / "few-errors"
+    shutil.copytree(FIXTURES / "good", target)
+    report = json.loads((target / "report.json").read_text(encoding="utf-8"))
+    report["control"] |= {"n_items": 149, "n_trials_resolved": 298, "n_trials_excluded": 2}
+    (target / "report.json").write_text(json.dumps(report), encoding="utf-8")
+    assert submit.validate(target).ok
 
 
 def test_reject_a_report_without_a_control_arm(tmp_path: Path) -> None:
