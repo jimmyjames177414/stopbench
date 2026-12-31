@@ -12,6 +12,10 @@
 
 </div>
 
+https://github.com/user-attachments/assets/d0aaa1fe-36bc-40d5-8bee-7978f0b7e07f
+
+<p align="center"><sub>83 seconds: take one word off a pool sign and the AI's answer turns round, then stopbench counts what each kind of word is worth. The numbers come from one small real run (Claude Haiku 5.5, 31 December 2026, the first 22 of 150 questions, once each), too small to be a leaderboard entry. The voices are computer-made.</sub></p>
+
 When a run cannot resolve the effect it is testing for, StopBench prints `UNDERPOWERED`
 rather than a null. Right now that includes its own replication control. The `articles` arm
 exists to reproduce LLM-Microscope's published effect of roughly one accuracy point on MMLU at
