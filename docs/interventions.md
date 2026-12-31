@@ -90,7 +90,8 @@ said what size of effect would matter.
 - `the Hague` survives, along with a short list of proper names where the article is part
   of the name (`the Netherlands`, `the Bronx`, `the Beatles`, ...). The list lives in
   `src/stopbench/interventions/data/articles.yaml` and is data, not code: add to it freely.
-- `Theatre`, `another`, `anthem` are untouched. Matching is on whole words.
+- `Theatre`, `another`, `anthem` are untouched. Matching is on whole words, and a digit
+  that touches a letter is part of the word, so `A1` and `3A` are untouched too.
 - All-caps `THE` **is** deleted here, unlike the acronym rule in `pronouns`. In an
   all-caps heading, `THE` really is an article.
 

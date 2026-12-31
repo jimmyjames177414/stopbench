@@ -43,6 +43,14 @@ Two things in this project are versioned separately from the package and matter 
   leaving a small flat number to be misread as agreement with the literature.
 - `report.md` gains a `Verdict` column and a per-arm replication note.
 
+### Fixed
+
+- **`articles` no longer takes the `A` out of `A1`.** A digit that touches a letter now
+  belongs to the word. One shipped prompt changes: `qa.0018` said "up to1 size" with its
+  articles deleted and now says "up to A1 size". The cassette and the README table are
+  re-recorded. A real-model run from before this has one damaged prompt in
+  `articles@context`.
+
 ### Changed - CXS 0.1.1, and it changed what the numbers mean
 
 **A provider error is no longer counted as a failure.** This is a break in comparability,

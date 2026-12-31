@@ -57,7 +57,7 @@ rule and what each number is a property of.</sub>
 
 | Intervention | Side | Accuracy | Effect (pp) | 95% CI (pp) | Verdict | p | p (Holm) | MDE (pp) | Mean token delta |
 |---|---|---|---|---|---|---|---|---|---|
-| `articles` | context | 74.22% | +2.44 | [-1.11, +6.00] | **UNDERPOWERED** | 0.2043 | 1.0000 | 4.93 | -2.5 |
+| `articles` | context | 74.00% | +2.22 | [-1.11, +5.56] | **UNDERPOWERED** | 0.2457 | 1.0000 | 4.89 | -2.5 |
 | `articles` | instruction | 72.22% | +0.44 | [-3.11, +4.00] | **UNDERPOWERED** | 0.8638 | 1.0000 | 5.15 | -2.8 |
 | `exception-language` | context | 71.56% | -0.22 | [-1.56, +0.89] | `null` | 0.7512 | 1.0000 | 1.65 | -0.1 |
 | `exception-language` | instruction | 73.78% | +2.00 | [-1.11, +5.33] | `null` | 0.3026 | 1.0000 | 4.78 | -1.8 |
@@ -74,7 +74,7 @@ Effect is the paired per-item difference against the `noop` control over 150 ite
 
 **Verdict** is `effect` when the interval excludes zero; **`UNDERPOWERED`** when it does not and the arm's declared replication target is smaller than the MDE, which is not evidence of absence; and `null` otherwise. An arm with no declared target reports `null` meaning only *nothing larger than this run's MDE*, which is a weaker claim than *no effect*.
 
-> **`articles@context` is UNDERPOWERED, not null.** It carries a replication target of 1.00 pp (LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on MMLU at 8B scale), and this run's MDE is 4.93 pp. The target is below what this run can resolve, so a flat result here is **not** agreement with the published effect and the pipeline is **unvalidated** against it. Detecting 1.00 pp at the variability observed in this run would need about **3,641 items** (this run used 150).
+> **`articles@context` is UNDERPOWERED, not null.** It carries a replication target of 1.00 pp (LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on MMLU at 8B scale), and this run's MDE is 4.89 pp. The target is below what this run can resolve, so a flat result here is **not** agreement with the published effect and the pipeline is **unvalidated** against it. Detecting 1.00 pp at the variability observed in this run would need about **3,590 items** (this run used 150).
 
 > **`articles@instruction` is UNDERPOWERED, not null.** It carries a replication target of 1.00 pp (LLM-Microscope, arXiv:2502.15007: article removal costs roughly one accuracy point on MMLU at 8B scale), and this run's MDE is 5.15 pp. The target is below what this run can resolve, so a flat result here is **not** agreement with the published effect and the pipeline is **unvalidated** against it. Detecting 1.00 pp at the variability observed in this run would need about **3,979 items** (this run used 150).
 <!-- DEMO:qa-boolean:END -->

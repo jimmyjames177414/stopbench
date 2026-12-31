@@ -1,4 +1,4 @@
-{"record_type": "header", "origin": "synthetic", "generator": "stopbench.providers.MockProvider(seed=7)", "generated_by": "stopbench 0.1.0", "generated_at": "2026-09-02T21:06:54Z", "provider": "mock", "dataset": "qa-boolean/v1", "dataset_sha256": "90e234ddbc2fac7253191489992eafe54452bf6dd3bff636161fb1de2f563005", "repeats": 3, "sides": ["instruction", "context"], "warning": "These responses were produced by a deterministic toy, not by a language model. Any number derived from them describes this fixture and must never be presented as a model result."}
+{"record_type": "header", "origin": "synthetic", "generator": "stopbench.providers.MockProvider(seed=7)", "generated_by": "stopbench 0.1.0", "generated_at": "2026-12-31T22:09:48Z", "provider": "mock", "dataset": "qa-boolean/v1", "dataset_sha256": "90e234ddbc2fac7253191489992eafe54452bf6dd3bff636161fb1de2f563005", "repeats": 3, "sides": ["instruction", "context"], "warning": "These responses were produced by a deterministic toy, not by a language model. Any number derived from them describes this fixture and must never be presented as a model result."}
 {"key": "ea54b5f6c51d20b03b585df3386ed3381103c5aabaf1beb546d5b30196a8c015", "response": "no"}
 {"key": "6f535a4655adc3edf27022cd71a2e8ff3189f1623ec0bb7251532af8de8d7164", "response": "no"}
 {"key": "ca46d4469bd5d773992eb5ee2b28dad742ad8ade1ba941121b518aaeb49b21e4", "response": "no"}
@@ -950,9 +950,9 @@
 {"key": "8f0a3487bf117409fbd6dae41459c826b866130060957710200ba8038d88fd04", "response": "yes"}
 {"key": "0db6bcefeaa0253cf665b16da9d19a63d2b1a6cc947a77b3eb833e95944630da", "response": "yes"}
 {"key": "65e3b754d7597be8b48393c7845bb0b9b54acc9aff7997d85268a073827a7393", "response": "yes"}
-{"key": "6a5feab6b0ccfe0c5ed73063740c1771f33b80369c502a63cb1057a98f95b12c", "response": "yes"}
-{"key": "1f6067a9d33287c8d77cd83d4e9e0ed0f0a8593d794d99b7baeac8f9b353ea61", "response": "no"}
-{"key": "dfe5709dc72326fc46007e47e7339482f8a317e561b4aa2eeb7dd38253da08b9", "response": "yes"}
+{"key": "8b89ce9982d35eed85c662eb05c035d58ac7c37520a7427d7a697ec72c3c1792", "response": "yes"}
+{"key": "69a1c91a78ec696fc73dc22e60acacefc3dc75ea4e789ae210debd1cdd4c1214", "response": "yes"}
+{"key": "e7f6e2d2b971c297f231b4df57bc8f15b8e3a28c893ffa3ae41ba051f2108172", "response": "yes"}
 {"key": "a63dd199dd8fe9a564fd96ff87cf93ab74285dc874efe269b00ac6158741416a", "response": "yes"}
 {"key": "2b42a49c2c144ad1d2ef3c67df990786af7d9692416c0e2790d745471a59c6ca", "response": "yes"}
 {"key": "7208ffd26d7bf013741f5d965fada0049f571702a34e5ac8dcd7d585bf8868ca", "response": "yes"}

@@ -50,8 +50,9 @@ _PROTECT_RE = re.compile(
 )
 
 # A "word" is a run of letters, optionally joined by apostrophes so that ``don't``,
-# ``it's`` and ``o'clock`` are single tokens rather than three.
-_WORD_RE = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*")
+# ``it's`` and ``o'clock`` are single tokens rather than three. Digits touching a letter
+# belong to the word, so the ``A`` of ``A1`` is not mistaken for an article.
+_WORD_RE = re.compile(r"[0-9]*[A-Za-z][A-Za-z0-9]*(?:['’][A-Za-z]+)*")
 
 _HORIZONTAL_WS_RE = re.compile(r"[ \t]+")
 

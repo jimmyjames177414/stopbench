@@ -120,6 +120,12 @@ def test_articles_promotes_the_capital_to_the_next_word() -> None:
     assert get("articles").apply("The owl flew. A fox ran.") == "Owl flew. Fox ran."
 
 
+def test_articles_leaves_a_letter_that_belongs_to_a_code_like_a1() -> None:
+    """The A of a paper size is not an article: "up to A1 size" once became "up to1 size"."""
+    text = "Posters up to A1 size, on the A4 tray, from gate 3A."
+    assert get("articles").apply(text) == "Posters up to A1 size, on A4 tray, from gate 3A."
+
+
 def test_articles_does_not_match_inside_a_longer_word() -> None:
     result = get("articles").apply("Theatre and another anthem near the arena.")
     assert result.startswith("Theatre and another anthem near arena")
